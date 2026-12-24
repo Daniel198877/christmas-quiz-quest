@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Christmas Quiz Quest</title>
+<meta name="claude:search" content="Christmas Quiz Quest is a 3D winter fantasy trivia board game with music and sound effects for 3 to 6 players, each on their own phone or passing one phone around, with shortcut roads, a river and lava to cross. Players pick one of 12 animated 3D heroes, roll dice and watch their figure walk a winding road through a low-poly world of meadows, forests, lakes, mountains and a dragon-guarded castle, answering easy, medium or hard quiz questions for points. Similar to a trivia race or quiz board game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#22112c;--p1:#321b41;--p2:#43275a;--p3:#573374;--ink:#fbf1ff;--mut:#cdb6dd;--acc:#ff8456;--acc2:#ffb08f;--gold:#ffd166;--ok:#4fd18b;--bad:#ff5d6c;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{font:inherit;font-size:17px;color:var(--ink);background:var(--p1);border:2px solid var(--p3);border-radius:12px;padding:12px 14px;width:100%}
+input::placeholder{color:#a58cb8}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 18px;border-radius:14px;background:var(--acc);color:#2a0f12;font-weight:800;font-size:18px;box-shadow:0 4px 0 #b84a2a;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b84a2a}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.alt{background:var(--p3);color:var(--ink);box-shadow:0 4px 0 #2b1638}
+.btn.gold{background:var(--gold);color:#3a2400;box-shadow:0 4px 0 #b88a1d}
+.btn.sm{min-height:44px;font-size:16px;padding:8px 14px}
+.link{color:var(--acc2);font-weight:700;text-decoration:underline;min-height:44px;padding:0 6px}
+.wrap{max-width:560px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom))}
+.stack{display:grid;gap:12px}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+label{font-weight:700;display:block;margin:0 0 6px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{min-height:56px;border-radius:12px;background:var(--p1);border:2px solid var(--p3);padding:6px;line-height:1.15}
+.seg button b{display:block;font-size:16px}
+.seg button span{font-size:13px;color:var(--mut)}
+.seg button[aria-pressed=true]{border-color:var(--gold);background:var(--p2)}
+.card{background:var(--p1);border-radius:18px;padding:16px;border:1px solid var(--line)}
+
+/* home */
+.hero{position:relative;height:min(52vh,460px);overflow:hidden;background:#4b2a4e}
+.hero svg{position:absolute;left:50%;top:0;width:max(100%,520px);transform:translateX(-50%)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(34,17,44,0) 45%,var(--bg) 98%)}
+.hero .tt{position:absolute;left:0;right:0;bottom:8px;z-index:2;text-align:center;padding:0 16px}
+.hero h1{font-size:clamp(40px,11vw,60px);font-weight:800;color:#fff4d6;text-shadow:0 3px 0 #6b2a3a,0 0 30px rgba(255,132,86,.5)}
+.hero p{margin:6px 0 0;color:#f3e2ff;font-size:17px;text-shadow:0 1px 4px #000}
+.joinrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.code-in{text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center}
+
+/* heroes grid */
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ch{position:relative;text-align:left;background:var(--p1);border:2px solid var(--p3);border-radius:16px;padding:10px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 10px;align-items:center;min-height:100px}
+.ch .av,.ch .fig{grid-row:span 2}
+.fig{width:60px;height:78px;display:block}.fig img{width:100%;height:100%;object-fit:contain}
+.ch{grid-template-columns:60px minmax(0,1fr)!important}
+.stage{position:relative;height:250px;border-radius:20px;background:radial-gradient(ellipse at 50% 85%,#5d3a7a,#2a1538 70%);overflow:hidden;border:1px solid var(--line)}
+.stage .cap{position:absolute;left:0;right:0;bottom:10px;text-align:center;pointer-events:none}
+.stage .cap b{font-family:Cinzel,serif;font-size:22px;display:block;line-height:1.1}
+.stage .cap span{color:var(--mut);font-size:14px}
+.stage .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)}
+.mapbox canvas{position:absolute;inset:0}
+.hint3d{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#000a;color:#fff;font-size:13px;padding:4px 10px;border-radius:999px;pointer-events:none;transition:opacity .6s}
+.ch b{font-family:Cinzel,serif;font-size:15px;line-height:1.1}
+.ch .cl{font-size:13px;color:var(--mut);line-height:1.15}
+.ch .pw{grid-column:1/-1;font-size:13px;line-height:1.25;color:#ead9f6}
+.once{font-style:normal;font-size:11px;font-weight:800;color:#2a1640;background:var(--gold);border-radius:8px;padding:1px 6px}
+.ch .pw i{font-style:normal;color:var(--gold);font-weight:800}
+.ch[aria-pressed=true]{border-color:var(--gold);background:var(--p2);box-shadow:0 0 0 3px rgba(255,209,102,.25)}
+.ch.taken{opacity:.42}
+.ch .tag{position:absolute;top:6px;right:8px;font-size:12px;font-weight:800;background:#000a;border-radius:8px;padding:1px 7px}
+.av{border-radius:50%;display:grid;place-items:center;color:#fff;border:3px solid #fff3;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+
+.plist{display:grid;gap:8px}
+.prow{display:flex;align-items:center;gap:10px;background:var(--p1);border-radius:14px;padding:8px 12px;min-height:56px}
+.prow .nm{font-weight:800;flex:1}
+.bigcode{font-family:Cinzel,serif;font-size:48px;font-weight:800;letter-spacing:.18em;color:var(--gold);text-align:center;line-height:1}
+
+/* game */
+.game{position:fixed;inset:0;display:flex;flex-direction:column;background:#1b0d24}
+.top{display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:var(--p1);border-bottom:1px solid var(--line);z-index:3}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--p2);border:2px solid transparent;line-height:1.05}
+.chip.cur{border-color:var(--gold);background:#5d3a20}
+.chip .n{font-weight:800;font-size:14px;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .s{font-size:12px;color:var(--mut)}
+.chip .sc{font-family:Cinzel,serif;font-weight:800;font-size:17px;color:var(--gold)}
+.menu{flex:none;width:44px;height:44px;border-radius:12px;background:var(--p2);display:grid;place-items:center}
+.mapbox{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;background:#4b2a4e;overscroll-behavior:contain}
+.mapbox svg{display:block;width:100%;max-width:620px;margin:0 auto}
+.tok{transition:transform .17s ease-out}
+.panel{background:var(--p1);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:3}
+.panel .row{display:flex;align-items:center;gap:10px}
+.turnline{font-weight:800;font-size:17px;flex:1;line-height:1.2}
+.turnline small{display:block;font-weight:500;color:var(--mut);font-size:14px}
+.log{font-size:13px;color:var(--mut);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.powerbtn{display:flex;align-items:center;gap:8px;text-align:left;background:var(--p2);border:2px dashed var(--gold);border-radius:12px;padding:6px 10px;min-height:48px;font-size:14px;line-height:1.15;width:100%}
+.powerbtn b{color:var(--gold)}
+.powerbtn[aria-pressed=true]{background:#5d3a20;border-style:solid}
+.die{width:54px;height:54px;border-radius:12px;background:#fff8ea;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;box-shadow:inset 0 -5px 0 #d8c7a6,0 3px 8px #0006;flex:none}
+.die i{width:10px;height:10px;border-radius:50%;background:#3a1d40;place-self:center}
+.die.roll{animation:shake .12s linear infinite}
+@keyframes shake{0%{transform:rotate(-12deg) translateY(-3px)}50%{transform:rotate(10deg) translateY(2px)}100%{transform:rotate(-12deg) translateY(-3px)}}
+.pick6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick6 button,.rivals button{min-height:48px;border-radius:10px;background:var(--p3);font-weight:800;font-size:18px}
+.rivals{display:grid;gap:6px;margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.rivals button{font-size:15px}
+
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;max-height:88vh;overflow-y:auto;background:var(--p1);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px #000a;padding:18px max(16px,env(safe-area-inset-left)) calc(18px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+.sheet>div{max-width:560px;margin:0 auto;display:grid;gap:12px}
+.scrim{position:fixed;inset:0;background:#0008;z-index:9}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 12px 3px 4px;font-weight:800;font-size:14px;color:#fff}
+.pill svg{background:#0003;border-radius:50%;padding:3px}
+.qtext{font-size:21px;font-weight:700;line-height:1.3}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;background:var(--p2);border:2px solid var(--p3);border-radius:14px;padding:10px 12px;min-height:56px;font-size:17px;font-weight:600;line-height:1.25}
+.opt .k{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--p3);font-weight:800;font-family:Cinzel,serif}
+.opt[disabled]{cursor:default}
+.opt.out{opacity:.3;text-decoration:line-through}
+.opt.good{border-color:var(--ok);background:#1f5a3c}
+.opt.bad{border-color:var(--bad);background:#6a2232}
+.bar{height:10px;border-radius:9px;background:var(--p3);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--gold),var(--acc));transition:width .25s linear}
+.diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.diff{border-radius:16px;padding:12px 6px;min-height:96px;display:grid;place-items:center;gap:2px;font-weight:800;line-height:1.1;border:2px solid #fff2}
+.diff b{font-family:Cinzel,serif;font-size:30px}
+.diff span{font-size:14px;opacity:.85}
+.d1{background:#2f8f5b}.d2{background:#c27a1c}.d3{background:#b8324a}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cat{display:flex;align-items:center;gap:8px;border-radius:12px;padding:8px 10px;min-height:48px;font-weight:800;color:#fff;text-align:left;border:2px solid transparent}
+.cat[aria-pressed=true]{border-color:#fff}
+.verdict{font-family:Cinzel,serif;font-size:34px;font-weight:800;text-align:center}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.event{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;background:var(--p2);border-radius:16px;padding:12px}
+.event .ic{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.watch{font-size:14px;color:var(--mut);text-align:center}
+
+.toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-weight:700;max-width:90vw;text-align:center;animation:up .2s}
+.modal{position:fixed;inset:0;z-index:20;background:#000b;display:grid;place-items:center;padding:16px}
+.modal>div{background:var(--p1);border-radius:20px;max-width:560px;width:100%;max-height:86vh;overflow-y:auto;padding:20px}
+.tdist{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;background:#2a1640;border-radius:14px;padding:6px}
+.tdist div{text-align:center;display:grid}.tdist small{color:#d9c8ea;font-size:12px}
+.tdist button{width:48px;height:44px;border-radius:12px;background:var(--p2);color:#fff;font-size:26px;font-weight:800;border:2px solid var(--gold)}.tdist button:disabled{opacity:.3}
+.evstrip{display:grid;gap:3px;margin-bottom:6px}
+.evrow{display:flex;align-items:center;gap:6px;font-size:12px;background:#3a2150;border-radius:10px;padding:3px 8px;color:#f3e6ff}.evrow b{color:var(--gold)}.evrow svg{flex:none;color:#ffb347}
+.haz{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.hzt{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:#ffb347;font-size:15px}
+.hzb{display:grid;align-content:start;text-align:left;background:#2a1640;border:2px solid #ffb347;border-radius:14px;padding:7px 10px;color:#fff;font:inherit;cursor:pointer}.hzb b{font-size:14px;line-height:1.15}.hzb span{font-size:11px;line-height:1.2;color:#d9c8ea}
+.evban{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;width:min(92vw,420px);text-align:center;padding:12px 16px;border-radius:18px;background:linear-gradient(135deg,#7a1f2a,#c4651f);color:#fff;box-shadow:0 10px 30px #0008;animation:evin .5s cubic-bezier(.2,1.4,.4,1),evout .5s 4.6s forwards;border:2px solid #ffd166;pointer-events:none}
+.evban b{display:block;font-family:Cinzel,serif;font-size:22px}.evban span{font-size:13px}
+.evban.flood{background:linear-gradient(135deg,#1c4f86,#2a8fc8)}.evban.avalanche{background:linear-gradient(135deg,#4a5b78,#8aa0c0)}.evban.blizzard{background:linear-gradient(135deg,#3b4a7a,#8fb3e0)}.evban.gifts{background:linear-gradient(135deg,#8a1f2a,#1f7a4a)}.evban.clear{background:linear-gradient(135deg,#2a6a4a,#4aa070)}
+@keyframes evin{from{opacity:0;transform:translateX(-50%) translateY(-20px) scale(.8)}}@keyframes evout{to{opacity:0;transform:translateX(-50%) translateY(-14px)}}
+.traps{display:grid;gap:6px;margin-top:8px}
+.traps button{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;background:#2a1640;border:2px solid var(--tc);border-radius:14px;padding:8px 10px;color:#fff;font:inherit;cursor:pointer}
+.traps button i{grid-row:1/3;display:grid;place-items:center;color:var(--tc)}
+.traps button b{font-size:15px}.traps button span{font-size:12px;color:#d9c8ea}
+.rules h3{font-size:18px;margin:16px 0 4px;color:var(--gold)}
+.rules p,.rules li{margin:4px 0;color:#efe0f9}
+.rules ul{padding-left:20px;margin:4px 0}
+.podium{display:grid;gap:8px}
+.pod{display:grid;grid-template-columns:36px 48px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--p1);border-radius:16px;padding:10px 12px}
+.pod.first{background:linear-gradient(90deg,#6b4a12,#3e2a0a);border:2px solid var(--gold)}
+.pod .pl{font-family:Cinzel,serif;font-weight:800;font-size:22px;text-align:center}
+.pod .pt{font-family:Cinzel,serif;font-weight:800;font-size:26px;color:var(--gold)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><h1 style="font-size:40px;margin-top:30vh;text-align:center">Christmas Quiz Quest</h1><p class="mut" style="text-align:center">Loading the realm…</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="i18n.js"></script>
+<script src="world3d.js"></script>
+<script src="audio.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="net.js"></script>
+<script>
+{
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
+const rnd = n => Math.floor(Math.random() * n);
+const d6 = () => 1 + rnd(6);
+const rid = () => Math.random().toString(36).slice(2, 10);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ls = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} }, del(k){ try { localStorage.removeItem(k); } catch {} } };
+function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let toastT;
+function toast(msg){ document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; document.body.appendChild(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 2600); }
+
+/* ================= game data ================= */
+const CATS = {
+  sports:{n:'Sports', c:'#e0503a'}, ent:{n:'Entertainment', c:'#cf47ad'}, hist:{n:'History', c:'#b07a3b'}, cult:{n:'Culture', c:'#d9a21f'},
+  pol:{n:'Politics', c:'#4677dc'}, econ:{n:'Economics', c:'#27a565'}, sci:{n:'Science & Tech', c:'#1ea9c4'}, geo:{n:'Geography', c:'#8a5be8'}
+};
+const CK = Object.keys(CATS);
+const DIFF = [null, {n:'Easy', pts:1}, {n:'Medium', pts:2}, {n:'Hard', pts:3}];
+const SPECIAL = {
+  treasure:{n:'Treasure', c:'#e9a826', d:'Free gold: +1 point, no question.'},
+  storm:{n:'Storm', c:'#4f5d70', d:'A storm blows you back 2 squares.'},
+  fortune:{n:'Fortune', c:'#7d3ca6', d:'Draw a fortune card: good or bad luck.'},
+  portal:{n:'Portal', c:'#0f9aa8', d:'Answer correctly to warp 3 squares ahead.'},
+  tavern:{n:'Tavern', c:'#8a5531', d:'Pick any realm you like for your question.'},
+  start:{n:'Start', c:'#6b8f3a', d:'Where every hero begins.'},
+  finish:{n:'Frostspire Gate', c:'#e9a826', d:'Answer one last question to enter the castle.'}
+};
+const CHARS = [
+  {id:'elf', name:'Aelwyn', cls:'Elf Ranger', col:'#2f9e6e', icon:'bow', pw:'fifty', pn:'Eagle Eye', pd:'Strike out two wrong answers.'},
+  {id:'dwarf', name:'Borin Ironbeard', cls:'Dwarf Guardian', col:'#a8572c', icon:'axe', pw:'shield', pn:'Stone Wall', pd:'After a wrong answer, keep your square.'},
+  {id:'mage', name:'Malakar', cls:'Archmage', col:'#4d5bd6', icon:'staff', pw:'reroll', pn:'Arcane Reroll', pd:'Roll the dice again.'},
+  {id:'paladin', name:'Seraphine', cls:'Paladin', col:'#d29a1c', icon:'sword', pw:'bless', pn:'Divine Favor', pd:'Double points on this question.'},
+  {id:'rogue', name:'Vex', cls:'Rogue', col:'#55606e', icon:'dagger', pw:'steal', pn:'Pickpocket', pd:'Steal 1 point from the leader.'},
+  {id:'bard', name:'Lyra', cls:'Bard', col:'#c4417e', icon:'lute', pw:'tune', pn:'Change the Tune', pd:'Switch to any realm you like.'},
+  {id:'druid', name:'Thorne', cls:'Druid', col:'#5d8f22', icon:'leaf', pw:'grow', pn:'Wild Growth', pd:'Add 2 to your next roll.'},
+  {id:'rider', name:'Kaida', cls:'Dragon Rider', col:'#d0452f', icon:'wing', pw:'wings', pn:'Dragon Wings', pd:'Roll two dice this turn.'},
+  {id:'cleric', name:'Brother Orin', cls:'Cleric', col:'#2a92b8', icon:'cup', pw:'prayer', pn:'Second Prayer', pd:'After a wrong answer, try again.'},
+  {id:'witch', name:'Nyx', cls:'Shadow Witch', col:'#7a3fb0', icon:'moon', pw:'hex', pn:'Hex', pd:'Send a rival back 2 squares.'},
+  {id:'gnome', name:'Grimble', cls:'Gnome Tinkerer', col:'#c46b1c', icon:'gear', pw:'clock', pn:'Clockwork Dice', pd:'Choose your roll, 1 to 6.'},
+  {id:'queen', name:'Isolde', cls:'Frost Queen', col:'#4fb8dc', icon:'snow', pw:'freeze', pn:'Deep Freeze', pd:'A rival misses their next turn.'},
+  {id:'viking', name:'Bjorn', cls:'Viking', col:'#9a6a3a', icon:'axe', pw:'trail', pn:'Trailblazer', pd:'Walk straight through blocked roads this turn.'},
+  {id:'alchemist', name:'Pip', cls:'Alchemist', col:'#6aa83a', icon:'flask', pw:'swap', pn:'Swap Potion', pd:'Trade places with a rival.'},
+  {id:'santa', name:'Nicholas', cls:'Saint Nick', col:'#d8232f', icon:'gift', pw:'gift', pn:'Gift Bag', pd:'Gain 1 point and 1 trap.'},
+  {id:'knight', name:'Sir Cedric', cls:'Knight', col:'#7d8a9c', icon:'shield', pw:'extra', pn:'Rally', pd:'Take another turn after this one.'}
+];
+const CH = Object.fromEntries(CHARS.map(c => [c.id, c]));
+const TRAPS = {
+  snare:{n:'Snare net', c:'#c9a45a', ic:'net', d:'The victim is caught and misses their next turn.'},
+  bog:{n:'Mud bog', c:'#8a5a2c', ic:'bog', d:'The victim is thrown back 3 squares.'},
+  goblin:{n:'Goblin thief', c:'#58a63a', ic:'goblin', d:'The victim loses 2 points to the goblin, and you get them.'}
+};
+const HAZ = {
+  volcano:{n:'Volcano', det:{n:'Climb around the crater', d:'Lose 2 turns, then arrive safely.', turns:2, pts:0}, dash:{n:'Dash across the lava'}, len:3},
+  flood:{n:'Flood', det:{n:'Take the ferry', d:'Pay 1 point and lose 1 turn.', turns:1, pts:1}, dash:{n:'Swim across'}, len:3},
+  avalanche:{n:'Avalanche', det:{n:'Dig a tunnel', d:'Lose 2 turns, then arrive safely.', turns:2, pts:0}, dash:{n:'Climb over the snow'}, len:2}
+};
+const EVT = {
+  volcano:['Volcano erupts!', 'Lava blocks the road. Wait, take the long way around or dash through.', 'eruption'],
+  flood:['The river floods!', 'Raging water covers the road. Wait, take the ferry or swim for it.', 'flood'],
+  avalanche:['Avalanche!', 'Snow and rocks bury the road. Wait, dig around or climb over.', 'avalanche'],
+  blizzard:['Blizzard!', 'Everyone rolls 2 less until the end of this round.', 'blizzard'],
+  gifts:["Santa's sleigh passes by!", 'Gifts fell on the road ahead: walk over them for +1 point each.', 'sleigh'],
+  clear:['The road is open again', 'The blockage has cleared.', 'clear']
+};
+const PRE_ROLL = ['steal','grow','wings','clock','hex','extra','freeze','trail','swap','gift'];
+const CHARGES = 1;
+const CARDS = [
+  {t:'A griffin swoops down and carries you 3 squares ahead.', f:(P,g) => { P.pos = walkFwd(g, P.pos, 3, 0, true).to; }},
+  {t:'Bandits on the road! You lose 1 point.', f:P => { P.score = Math.max(0, P.score - 1); }},
+  {t:"You stumble on a sleeping dragon's hoard: +2 points.", f:P => { P.score += 2; }},
+  {t:'An enchanted fog leads you astray: back 3 squares.', f:(P,g) => { P.pos = walkBack(g, P.pos, 3).to; }},
+  {t:'A friendly yeti gives you a piggyback ride: 2 squares ahead.', f:(P,g) => { P.pos = walkFwd(g, P.pos, 2, 0, true).to; }},
+  {t:'Fairies dance around you and bless your journey: +1 point.', f:P => { P.score += 1; }},
+  {t:'A river troll takes 1 point as toll, then shows you a shortcut: 2 squares ahead.', f:(P,g) => { P.score = Math.max(0, P.score - 1); P.pos = walkFwd(g, P.pos, 2, 0, true).to; }}
+];
+
+/* ================= icons ================= */
+const ICON = {
+  snow:'<path d="M12 2v20M4 7l16 10M20 7L4 17"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+  flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>',
+  warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+  gift:'<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M12 9v12M3 14h18M12 9c-3-6-7-3-4 0M12 9c3-6 7-3 4 0"/>',
+  net:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4v16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7"/>',
+  bog:'<path d="M3 17c3-3 5 3 9 0s6 3 9 0M3 12c3-3 5 3 9 0s6 3 9 0M12 3v5M9 5l3 3 3-3"/>',
+  goblin:'<circle cx="12" cy="13" r="6"/><path d="M6.5 11L2 7M17.5 11L22 7M9 12.5h.01M15 12.5h.01M9.5 16h5M9 7l3-4 3 4"/>',
+  trap:'<path d="M3 18h18M5 18l2-8 3.5 4L12 5l1.5 9L17 10l2 8"/>',
+  bow:'<path d="M7 3c7 4 7 14 0 18"/><path d="M7 3v18" stroke-dasharray="2 3"/><path d="M3 12h17M17 9l3 3-3 3"/>',
+  axe:'<path d="M6 21L16 6"/><path d="M13 3c4 0 7 3 7 7l-5-1-3-2z" fill="currentColor"/>',
+  staff:'<path d="M6 21l9-12"/><circle cx="17" cy="6" r="3.5" fill="currentColor"/>',
+  sword:'<path d="M12 2l2 3v10h-4V5z" fill="currentColor"/><path d="M7 15h10M12 15v6"/>',
+  dagger:'<path d="M12 3l2 3v7h-4V6z" fill="currentColor"/><path d="M8 13h8M12 13v5"/><circle cx="12" cy="20.5" r="1.3" fill="currentColor"/>',
+  lute:'<circle cx="9" cy="15" r="5"/><circle cx="9" cy="15" r="1.4" fill="currentColor"/><path d="M12.5 11.5L20 4M18 2.5l3 3"/>',
+  leaf:'<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z" fill="currentColor" fill-opacity=".35"/><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l9-9"/>',
+  wing:'<path d="M3 19c3-8 9-13 18-15-2 3-3 5-5 6 2 1 2 3 0 5-2-1-5-1-7 1-1-1-3-1-6 3z" fill="currentColor" fill-opacity=".4"/><path d="M3 19c3-8 9-13 18-15-2 3-3 5-5 6 2 1 2 3 0 5-2-1-5-1-7 1-1-1-3-1-6 3z"/>',
+  cup:'<path d="M6 3h12c0 6-2.5 9-6 9S6 9 6 3z" fill="currentColor" fill-opacity=".4"/><path d="M6 3h12c0 6-2.5 9-6 9S6 9 6 3zM12 12v6M8 21h8"/>',
+  moon:'<path d="M15 3a9 9 0 1 0 6 13A7 7 0 0 1 15 3z" fill="currentColor" fill-opacity=".4"/><path d="M15 3a9 9 0 1 0 6 13A7 7 0 0 1 15 3z"/>',
+  gear:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" fill="currentColor" fill-opacity=".4"/><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 7v10M8 11h8"/>',
+  sports:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>',
+  ent:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  hist:'<path d="M6 3h12M6 21h12M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9"/>',
+  cult:'<path d="M4 5h16v5c0 5-4 9-8 9s-8-4-8-9z"/><path d="M8 10h2M14 10h2M9 14c2 2 4 2 6 0"/>',
+  pol:'<path d="M12 3v18M7 21h10M4 7h16M4 7l-2.5 6h5zM20 7l-2.5 6h5z"/>',
+  econ:'<circle cx="12" cy="12" r="8.5"/><path d="M15 9.2c-.6-1-1.7-1.6-3-1.6-1.7 0-2.8.9-2.8 2.1s1 1.8 2.8 2.2 2.9 1 2.9 2.3-1.2 2.2-2.9 2.2c-1.3 0-2.5-.6-3.1-1.7M12 5.5v13"/>',
+  sci:'<circle cx="12" cy="12" r="1.6" fill="currentColor"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(-60 12 12)"/>',
+  geo:'<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M7.5 10.5l1.5 1 1.3-1.2"/>',
+  treasure:'<rect x="3.5" y="10" width="17" height="10" rx="1.5"/><path d="M3.5 10c0-3.5 3.5-6 8.5-6s8.5 2.5 8.5 6M3.5 14h17"/><rect x="10.5" y="12.5" width="3" height="3.5" fill="currentColor"/>',
+  storm:'<path d="M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 17.5 8 3.5 3.5 0 0 1 17 15z"/><path d="M12.5 13l-2.5 4h3.5l-2.5 4.5"/>',
+  fortune:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 7.5l2.4 4.5-2.4 4.5-2.4-4.5z" fill="currentColor"/>',
+  portal:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5a4.5 4.5 0 1 1-4.5 4.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
+  tavern:'<path d="M5 8h10v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM15 11h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"/><path d="M5 8c0-2.5 2-3.5 5-3.5S15 5.5 15 8" fill="currentColor" fill-opacity=".5"/>',
+  start:'<path d="M6 21V3M6 4h11l-2.5 4L17 12H6"/>',
+  finish:'<path d="M3 18l2-10 4.5 4L12 5l2.5 7L19 8l2 10z" fill="currentColor" fill-opacity=".4"/><path d="M3 18l2-10 4.5 4L12 5l2.5 7L19 8l2 10zM3 21h18"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  note:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  mute:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/>',
+  crown:'<path d="M3 18l2-10 4.5 4L12 5l2.5 7L19 8l2 10z" fill="currentColor"/>'
+};
+const ic = (k, s = 22, w = 2) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+let PORTRAITS = null;
+const avatar = (cid, s = 44) => { const c = CH[cid]; if (!c) return `<span class="av" style="width:${s}px;height:${s}px;background:#555"></span>`; if (PORTRAITS?.[cid]) return `<span class="av" style="width:${s}px;height:${s}px;background:${c.col}"><img src="${PORTRAITS[cid].bust}" alt="" style="width:100%;height:100%;border-radius:50%"></span>`; return `<span class="av" style="width:${s}px;height:${s}px;background:${c.col}">${ic(c.icon, Math.round(s * .55), 2.2)}</span>`; };
+const fullFig = (cid, s = 52) => PORTRAITS?.[cid] ? `<span class="fig" style="background:radial-gradient(circle at 50% 70%, ${CH[cid].col} 0 45%, transparent 46%)"><img src="${PORTRAITS[cid].full}" alt=""></span>` : avatar(cid, s);
+const has3D = () => !!(window.RQ3D && window.RQ3D.ok);
+const W3 = {world:null, preview:null};
+function drop3D(){ try { W3.world?.dispose(); } catch {} try { W3.preview?.dispose(); } catch {} W3.world = W3.preview = null; clearInterval(W3.demoT); }
+function world3D(el, bd, extra){ return new RQ3D.World(el, bd, Object.assign({REG, CATS, SPECIAL, ICON, SC_INFO, decor:decorList(bd), tr:s => RQI18N.tr(s), route:(a, b) => routeBetween(bd, a, b), onStep:() => window.RQAudio?.play('step')}, extra || {})); }
+
+/* ================= board & map ================= */
+const REG = [
+  {n:'Snowhollow Meadows', a:'#dbe9f4', b:'#f3f9ff'},
+  {n:'Frostwood', a:'#9bb9b4', b:'#c6dcd7'},
+  {n:'Frozen Mirrormere', a:'#b4d6ea', b:'#d6ecf8'},
+  {n:'Snowpeak Mountains', a:'#cfd4ec', b:'#eceffb'},
+  {n:'Glimmer Drifts', a:'#e4dcef', b:'#f4effa'},
+  {n:'Frostspire', a:'#8aa0cf', b:'#a9b9e4'}
+];
+const boardCache = {};
+const SC_INFO = {
+  trail:{n:'Reindeer Trail', c:'#5f9a6e', d:'A secret trail through the pines, lit by fairy lights.'},
+  mine:{n:'Candy Cave Pass', c:'#c4484f', d:'A lantern-lit pass straight through the mountain.'},
+  lava:{n:'Icy Bridge', c:'#5f9ac4', d:'A swaying rope bridge over a frozen river.'}
+};
+const REG_W = [0.8, 1.3, 0.9, 1.25, 1.1, 0.75];
+/* Waypoint plans per region. Each returns waypoints relative to the region's start (x absolute, dy upward), sc = [waypoint a, waypoint b, kind] */
+const PLANS = [
+  (r, n) => ({w:[[105 + r() * 40, 110], [295 - r() * 40, 130], [120 + r() * 50, 130], [280, 130]]}),
+  (r, n) => { const wb = Math.min(200, n * 40 * 0.3), hb = Math.max(90, n * 40 * 0.3); return {w:[[120, 60], [120 + wb + 20, 40], [120 + wb + 20, hb], [120, 40], [200, 120]], sc:[0, 3, 'trail']}; },
+  (r, n) => ({w:[[75, 110], [325, 120], [75, 120], [325, 120]], river:true}),
+  (r, n) => { const hb = Math.max(110, n * 40 * 0.32); return {w:[[80, 60], [320, 40], [190, hb * 0.5], [320, hb * 0.5], [80, 40], [200, 120]], sc:[0, 4, 'mine']}; },
+  (r, n) => { const wb = Math.min(200, n * 40 * 0.3), hb = Math.max(90, n * 40 * 0.3); return {w:[[300, 60], [300 - wb - 20, 40], [300 - wb - 20, hb], [300, 40], [200, 120]], sc:[0, 3, 'lava']}; },
+  (r, n) => ({w:[[310, 110], [95, 130], [200, 150], [200, 400]]})
+];
+function catmull(pts, step){
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const n = Math.max(2, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step));
+    for (let k = 0; k < n; k++) {
+      const t = k / n, t2 = t * t, t3 = t2 * t, c = j => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3);
+      out.push([c(0), c(1)]);
+    }
+  }
+  out.push(pts[pts.length - 1].slice());
+  return out;
+}
+function steerRoad(len, r, jitter){
+  const gap = 40, wsum = REG_W.reduce((a, b) => a + b, 0), maxT = 0.42 + jitter * 0.02;
+  const tiles = [{x:200, y:0, reg:0}], scMarks = [];
+  let x = 200, y = 0, th = 0, made = 1, riverAt = null;
+  for (let j = 0; j < 6; j++) {
+    const quota = j === 5 ? len - made : Math.round((len - 1) * REG_W.slice(0, j + 1).reduce((a, b) => a + b, 0) / wsum) + 1 - made;
+    const plan = PLANS[j](r, quota);
+    let wy = y; const wps = plan.w.map(([wx, dy]) => [wx, wy += dy]);
+    let k = 0, onWp = 0, best = 1e9; const hit = [];
+    for (let s = 0; s < quota; s++) {
+      const tg = k < wps.length ? wps[k] : [200, y + 300];
+      let want = Math.atan2(tg[0] - x, tg[1] - y);
+      const ahead = x + Math.sin(th) * gap * 3.2;
+      if (ahead < 60 || x < 70) want = Math.max(want, 1.15); if (ahead > 340 || x > 330) want = Math.min(want, -1.15);
+      let d = Math.atan2(Math.sin(want - th), Math.cos(want - th));
+      th += Math.max(-maxT, Math.min(maxT, d)); th = Math.max(-1.95, Math.min(1.95, th));
+      x += Math.sin(th) * gap; y += Math.cos(th) * gap;
+      tiles.push({x, y, reg:j}); made++;
+      const dist = Math.hypot(tg[0] - x, tg[1] - y); onWp++;
+      if (k < wps.length && (dist < 46 || onWp > 14 || (dist > best + 8 && onWp > 4))) { hit[k] = tiles.length - 1; k++; onWp = 0; best = 1e9; } else best = Math.min(best, dist);
+    }
+    if (plan.river) { const ids = tiles.map((t, i) => i).filter(i => tiles[i].reg === j); riverAt = tiles[ids[Math.floor(ids.length / 2)]].y; }
+  }
+  return {tiles, scMarks, riverAt};
+}
+function findShortcuts(tiles, len, gap){
+  const KIND = ['trail', 'trail', 'trail', 'mine', 'lava', 'lava'];
+  const cands = [];
+  if (len >= 40) for (let a = 3; a < len - 8; a++) for (let b = a + 7; b < len - 4 && b - a <= 22; b++) {
+    const A = tiles[a], Bt = tiles[b], dist = Math.hypot(Bt.x - A.x, Bt.y - A.y), m = Math.max(1, Math.round(dist / gap) - 1), save = (b - a) - (m + 1);
+    if (save < 4 || dist < 70) continue;
+    let clear = true;
+    for (let k = 1; k <= m && clear; k++) { const px = A.x + (Bt.x - A.x) * k / (m + 1), py = A.y + (Bt.y - A.y) * k / (m + 1); for (let i = 0; i < len; i++) if (Math.hypot(tiles[i].x - px, tiles[i].y - py) < 42) { clear = false; break; } }
+    for (let q = 0; q <= 20 && clear; q++) { const px = A.x + (Bt.x - A.x) * q / 20, py = A.y + (Bt.y - A.y) * q / 20; for (let i = 0; i < len; i++) if (i !== a && i !== b && Math.hypot(tiles[i].x - px, tiles[i].y - py) < 26) { clear = false; break; } }
+    if (clear) cands.push([save, a, b]);
+  }
+  cands.sort((p, q) => q[0] - p[0]);
+  const marks = [];
+  for (const [sv, a, b] of cands) { if (marks.length >= Math.round(len / 25)) break; if (marks.some(([a2, b2]) => !(b + 3 < a2 || b2 + 3 < a)) || marks.some(([a2]) => KIND[tiles[a2].reg] === KIND[tiles[a].reg])) continue; marks.push([a, b, KIND[tiles[a].reg]]); }
+  return marks;
+}
+function buildBoard(len, seed){
+  const key = len + ':' + seed; if (boardCache[key]) return boardCache[key];
+  const gap = 40;
+  // 1+2. steer a road square by square; retry until no two stretches of road touch
+  let road, r, best = null;
+  for (let attempt = 0; attempt < 12; attempt++) {
+    r = mulberry(seed + attempt * 7919);
+    road = steerRoad(len, r, attempt);
+    const T0 = road.tiles; let ok = T0.every(t => t.x > 30 && t.x < 370);
+    for (let i = 0; i < T0.length && ok; i++) for (let j = i + 2; j < T0.length; j++) if (Math.hypot(T0[i].x - T0[j].x, T0[i].y - T0[j].y) < 40) { ok = false; break; }
+    if (!ok) continue;
+    road.marks = findShortcuts(road.tiles, len, gap);
+    if (!best || road.marks.length > best.marks.length) best = road;
+    if (len < 40 || road.marks.length) break;
+  }
+  road = best || road; if (!road.marks) road.marks = [];
+  const tiles = road.tiles, dense = catmull(tiles.map(t => [t.x, t.y]), 3);
+  const extras = {river:road.riverAt}, y0 = Math.max(...tiles.map(t => t.y));
+  // 3. shortcuts: straight chords across the big detours
+  const scs = [], marks = road.marks;
+  marks.sort((p, q) => p[0] - q[0]).forEach(([a, b, kind]) => {
+    const A = tiles[a], Bt = tiles[b], dist = Math.hypot(Bt.x - A.x, Bt.y - A.y), m = Math.max(1, Math.round(dist / gap) - 1);
+    if ((b - a) - (m + 1) < 3) return;
+    const pts = []; for (let k = 1; k <= m; k++) pts.push([A.x + (Bt.x - A.x) * k / (m + 1), A.y + (Bt.y - A.y) * k / (m + 1)]);
+    if (pts.some(([x, y]) => tiles.some(t => Math.hypot(t.x - x, t.y - y) < 34))) return;
+    const sd = []; const steps = Math.ceil(dist / 3); for (let k = 0; k <= steps; k++) sd.push([A.x + (Bt.x - A.x) * k / steps, A.y + (Bt.y - A.y) * k / steps]);
+    scs.push({kind, a, b, pts, dense:sd, save:(b - a) - (m + 1)});
+  });
+  // 4. flip into map coordinates (start at the bottom, castle on top)
+  const B = 120, T = 270, H = Math.ceil(y0 + B + T), fy = v => H - B - v;
+  tiles.forEach(t => t.y = fy(t.y)); dense.forEach(p => p[1] = fy(p[1]));
+  scs.forEach(s => { s.pts.forEach(p => p[1] = fy(p[1])); s.dense.forEach(p => p[1] = fy(p[1])); });
+  // 5. square types, links between squares
+  let bag = [], last = null, sbag = [];
+  const nextCat = () => { if (!bag.length) { bag = CK.slice().sort(() => r() - .5); if (bag[bag.length - 1] === last) bag.unshift(bag.pop()); } return last = bag.pop(); };
+  const nearFork = i => scs.some(s => Math.abs(i - s.a) <= 1 || Math.abs(i - s.b) <= 1);
+  tiles.forEach((t, i) => {
+    t.next = i < len - 1 ? [i + 1] : []; t.prev = i > 0 ? i - 1 : null; t.prog = i; t.sc = -1;
+    if (i === 0) { t.t = 'start'; return; }
+    if (i === len - 1) { t.t = 'finish'; return; }
+    if (i > 3 && i < len - 3 && i % 6 === 4 && !nearFork(i)) {
+      if (!sbag.length) sbag = ['treasure','storm','fortune','portal','tavern'].sort(() => r() - .5);
+      t.t = sbag.pop();
+      if (t.t !== 'portal') return;
+    } else t.t = 'q';
+    t.cat = nextCat();
+  });
+  scs.forEach((s, si) => {
+    s.nodes = [];
+    s.pts.forEach(([x, y], k) => {
+      const id = tiles.length; s.nodes.push(id);
+      tiles.push({x, y, t:'q', cat:nextCat(), reg:tiles[s.a].reg, sc:si, prog:s.a + (k + 1) * (s.b - s.a) / (s.pts.length + 1), next:[], prev:k ? id - 1 : s.a});
+    });
+    s.nodes.forEach((id, k) => tiles[id].next = [k < s.nodes.length - 1 ? s.nodes[k + 1] : s.b]);
+    tiles[s.a].fork = si + 1; tiles[s.a].next.push(s.nodes[0]);
+    s.name = SC_INFO[s.kind].n;
+  });
+  const bounds = [H];
+  for (let j = 1; j < 6; j++) { const i = tiles.findIndex(t => t.reg === j); bounds.push(i > 0 ? (tiles[i - 1].y + tiles[i].y) / 2 : H * (1 - j / 6)); }
+  bounds.push(0);
+  const river = extras.river != null ? {y:fy(extras.river)} : null;
+  const lavaSc = scs.find(s => s.kind === 'lava');
+  const lava = lavaSc ? (() => { const A = tiles[lavaSc.a], Bt = tiles[lavaSc.b]; return {x0:Math.min(A.x, Bt.x) - 55, x1:400, y:(A.y + Bt.y) / 2}; })() : null;
+  const b = {len, seed, tiles, dense, H, bounds, scs, river, lava, riverY:x => river.y + 14 * Math.sin(x / 45)};
+  boardCache[key] = b; return b;
+}
+
+const decorCache = {};
+function decorList(bd){
+  const key = bd.len + ':' + bd.seed; if (decorCache[key]) return decorCache[key];
+  const {tiles, dense, H, bounds, seed} = bd, r = mulberry(seed * 7 + 3), W = 400, out = [];
+  const free = (x, y, rad) => {
+    if (x < 6 || x > W - 6) return false;
+    for (const t of tiles) if (Math.hypot(t.x - x, t.y - y) < rad + 22) return false;
+    for (const p of dense) if (Math.abs(p[1] - y) < rad + 14 && Math.hypot(p[0] - x, p[1] - y) < rad + 14) return false;
+    for (const s of bd.scs) for (const p of s.dense) if (Math.abs(p[1] - y) < rad + 16 && Math.hypot(p[0] - x, p[1] - y) < rad + 16) return false;
+    if (bd.river && Math.abs(bd.riverY(x) - y) < rad + 26) return false;
+    if (bd.lava && x > bd.lava.x0 - rad && Math.abs(bd.lava.y - y) < rad + 24) return false;
+    return true;
+  };
+  const kinds = [
+    [['oak',.35],['flowers',.35],['hill',.3]],
+    [['pine',.85],['oak',.15]],
+    [['lake',.25],['reeds',.35],['oak',.4]],
+    [['mountain',.7],['rock',.3]],
+    [['dune',.5],['cactus',.25],['crack',.25]],
+    [['spike',.6],['lavapool',.25],['rock',.15]]
+  ];
+  const radius = {pine:14, oak:12, flowers:7, hill:18, lake:40, reeds:6, mountain:26, rock:9, dune:22, cactus:10, crack:12, spike:12, lavapool:18, cottage:14};
+  let placed = 0;
+  for (let a = 0; a < 80 && placed < 5; a++) { const x = 20 + r() * 360, y = H - 20 - r() * 150; if (free(x, y, 16)) { out.push({k:'cottage', x, y, s:1}); placed++; } }
+  for (let j = 0; j < 6; j++) {
+    const top = bounds[j + 1] + (j === 5 ? 200 : 0), bot = bounds[j], area = (bot - top) * W;
+    const n = Math.round(area / (j === 1 ? 650 : j === 3 ? 1300 : 1000));
+    let got = 0;
+    for (let a = 0; a < n * 3 && got < n; a++) {
+      const x = r() * W, y = top + r() * (bot - top);
+      let p = r(), kind = kinds[j][0][0];
+      for (const [kk, w] of kinds[j]) { if (p < w) { kind = kk; break; } p -= w; }
+      const s = .75 + r() * .6;
+      if (!free(x, y, radius[kind] * s)) continue;
+      got++; out.push({k:kind, x, y, s});
+    }
+  }
+  return decorCache[key] = out;
+}
+
+function mapSVG(bd, opts = {}){
+  const {tiles, dense, H, bounds} = bd, W = 400;
+  // background gradient
+  let stops = '';
+  for (let j = 0; j < 6; j++) {
+    const lo = bounds[j], hi = bounds[j + 1];
+    stops += `<stop offset="${(1 - (lo - 30) / H).toFixed(4)}" stop-color="${REG[j].a}"/><stop offset="${(1 - (hi + 30) / H).toFixed(4)}" stop-color="${REG[j].b}"/>`;
+  }
+  const defs = `<defs><linearGradient id="bg" x1="0" y1="${H}" x2="0" y2="0" gradientUnits="userSpaceOnUse">${stops}</linearGradient>
+  <radialGradient id="lava"><stop offset="0" stop-color="#ffd36b"/><stop offset=".5" stop-color="#ff6b2b"/><stop offset="1" stop-color="#ff6b2b" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1a0b20" flood-opacity=".55"/></filter></defs>`;
+  const deco = [], under = [];
+  const regionOf = y => { for (let j = 0; j < 6; j++) if (y <= bounds[j] && y > bounds[j + 1]) return j; return 5; };
+  const D = {
+    pine:(x,y,s) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})"><ellipse cx="0" cy="5" rx="10" ry="3" fill="#0004"/><path d="M0-30L11-12H6L14 2H-14L-6-12H-11Z" fill="#1c4a2d"/><path d="M0-30L11-12H6L14 2H0Z" fill="#245c38"/><rect x="-2" y="2" width="4" height="5" fill="#5b3a22"/></g>`,
+    oak:(x,y,s) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})"><ellipse cx="0" cy="6" rx="11" ry="3" fill="#0003"/><rect x="-2.5" y="-4" width="5" height="10" fill="#6b4426"/><circle cx="0" cy="-10" r="11" fill="#3f8a34"/><circle cx="-4" cy="-13" r="5" fill="#5aa443"/></g>`,
+    flowers:(x,y) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="2.2" fill="#ffe36b"/><circle cx="6" cy="3" r="2.2" fill="#ff8ab8"/><circle cx="-5" cy="4" r="2.2" fill="#fff"/><circle cx="2" cy="7" r="2" fill="#ffb347"/></g>`,
+    hill:(x,y,s) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(26*s).toFixed(1)}" ry="${(11*s).toFixed(1)}" fill="#9ccf6a" opacity=".55"/>`,
+    cottage:(x,y) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cx="0" cy="8" rx="14" ry="3" fill="#0003"/><rect x="-10" y="-6" width="20" height="14" fill="#f2e2bf"/><path d="M-13-5L0-17L13-5Z" fill="#b5462f"/><rect x="-3" y="1" width="6" height="7" fill="#6b4426"/><rect x="4" y="-3" width="4" height="4" fill="#ffd166"/></g>`,
+    lake:(x,y,s) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})"><ellipse rx="42" ry="20" fill="#d9eadf" opacity=".7"/><ellipse rx="38" ry="17" fill="#2f86b8"/><ellipse cx="-6" cy="-3" rx="26" ry="10" fill="#4aa3d2"/><path d="M-18 2h10M4 6h12M-4-6h8" stroke="#cfeefc" stroke-width="1.6" stroke-linecap="round"/></g>`,
+    reeds:(x,y) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" stroke="#2f5d3a" stroke-width="2" stroke-linecap="round"><path d="M0 6V-8M4 6V-5M-4 6V-4"/><path d="M0-8v-4" stroke="#7a4a2a" stroke-width="3"/></g>`,
+    mountain:(x,y,s) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})"><path d="M-30 8L0-34L30 8Z" fill="#5d5873"/><path d="M0-34L30 8H4Z" fill="#4a4560"/><path d="M0-34L-10-20L-4-22L0-17L5-22L10-20Z" fill="#f4f1ff"/></g>`,
+    rock:(x,y,s) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})"><path d="M-9 4L-6-5L2-8L9-2L8 4Z" fill="#6c6680"/><path d="M2-8L9-2L8 4H1Z" fill="#57526a"/></g>`,
+    dune:(x,y,s) => `<path d="M${(x-30*s).toFixed(1)} ${y.toFixed(1)}Q${x.toFixed(1)} ${(y-18*s).toFixed(1)} ${(x+30*s).toFixed(1)} ${y.toFixed(1)}Z" fill="#e3b277"/>`,
+    cactus:(x,y) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" fill="#4f7d3a"><rect x="-3" y="-16" width="6" height="22" rx="3"/><rect x="-10" y="-10" width="5" height="9" rx="2.5"/><rect x="5" y="-13" width="5" height="8" rx="2.5"/></g>`,
+    crack:(x,y) => `<path d="M${(x-12).toFixed(1)} ${y.toFixed(1)}l6-4 5 5 6-6 7 3" stroke="#ff7a2f" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".85"/>`,
+    spike:(x,y,s) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})"><path d="M-12 6L-2-26L10 6Z" fill="#2b1630"/><path d="M-2-26L10 6H2Z" fill="#3d2044"/></g>`,
+    lavapool:(x,y,s) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(22*s).toFixed(1)}" ry="${(10*s).toFixed(1)}" fill="url(#lava)"/>`
+  };
+  for (const d of decorList(bd)) { const svg = D[d.k](d.x, d.y, d.s); if (['lake','hill','dune','lavapool','crack'].includes(d.k)) under.push(svg); else deco.push([d.y, svg]); }
+  deco.sort((a, b) => a[0] - b[0]);
+  // road
+  const road = 'M' + dense.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+  // castle at top
+  const f = tiles[tiles.length - 1], cx = f.x, cy = f.y - 46;
+  const castle = `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})">
+    <circle cx="0" cy="-60" r="110" fill="url(#glow)" opacity=".35"/>
+    <path d="M-150 60Q-70 0 0 10Q70 0 150 60Z" fill="#2b1630"/>
+    <rect x="-62" y="-70" width="124" height="80" fill="#6c5a7c"/>
+    <rect x="-62" y="-70" width="124" height="12" fill="#7d6a8e"/>
+    <path d="M-62-70v-8h10v8h10v-8h10v8h10v-8h10v8h10v-8h10v8h10v-8h10v8h10v-8h10v8h12v-8" fill="none" stroke="#6c5a7c" stroke-width="0"/>
+    <rect x="-90" y="-112" width="34" height="122" fill="#5e4d6e"/><path d="M-96-112L-73-150L-50-112Z" fill="#b5324a"/>
+    <rect x="56" y="-112" width="34" height="122" fill="#5e4d6e"/><path d="M50-112L73-150L96-112Z" fill="#b5324a"/>
+    <rect x="-20" y="-140" width="40" height="80" fill="#6c5a7c"/><path d="M-27-140L0-190L27-140Z" fill="#c9374f"/>
+    <path d="M0-190v-18" stroke="#3a2040" stroke-width="2"/><path d="M0-208l16 5-16 5z" fill="#ffd166"/>
+    <path d="M-73-150v-12" stroke="#3a2040" stroke-width="2"/><path d="M-73-162l11 4-11 4z" fill="#ffd166"/>
+    <path d="M73-150v-12" stroke="#3a2040" stroke-width="2"/><path d="M73-162l11 4-11 4z" fill="#ffd166"/>
+    <rect x="-8" y="-118" width="16" height="20" rx="8" fill="#ffd166"/>
+    <rect x="-80" y="-90" width="12" height="16" rx="6" fill="#ffb347"/><rect x="68" y="-90" width="12" height="16" rx="6" fill="#ffb347"/>
+    <path d="M-22 10v-34a22 22 0 0 1 44 0v34Z" fill="#2b1630"/>
+    <path d="M-120 -170c18-12 34-10 44 2 8-10 20-12 30-6-14 0-22 8-26 18-10-12-28-16-48-14z" fill="#1a0c1f" opacity=".85"/>
+  </g>`;
+  // region labels
+  const labels = [];
+  for (let j = 0; j < 6; j++) {
+    const top = bounds[j + 1], bot = bounds[j];
+    let best = null;
+    for (const p of dense) if (p[1] < bot - 30 && p[1] > top + 30) { if (!best || p[0] > best[0]) best = p; }
+    if (!best) continue;
+    const right = best[0] < 200;
+    labels.push(`<text x="${right ? W - 12 : 12}" y="${best[1].toFixed(1)}" text-anchor="${right ? 'end' : 'start'}" font-family="Cinzel,serif" font-weight="800" font-size="15" fill="#fff8e6" stroke="#1a0b20" stroke-width="3.5" paint-order="stroke" opacity=".95">${esc(REG[j].n)}</text>`);
+  }
+  // tiles
+  const tileSvg = tiles.map((t, i) => {
+    const tx = t.x.toFixed(1), ty = t.y.toFixed(1);
+    if (t.t === 'start') return `<g data-i="${i}" transform="translate(${tx} ${ty})" filter="url(#sh)"><circle r="20" fill="${SPECIAL.start.c}" stroke="#fff8e6" stroke-width="3"/><g transform="translate(-11 -11) scale(.92)" stroke="#fff" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICON.start}</g><text y="38" text-anchor="middle" font-family="Cinzel,serif" font-weight="800" font-size="14" fill="#fff8e6" stroke="#1a0b20" stroke-width="3" paint-order="stroke">Start</text></g>`;
+    if (t.t === 'finish') return `<g data-i="${i}" transform="translate(${tx} ${ty})" filter="url(#sh)"><circle r="21" fill="${SPECIAL.finish.c}" stroke="#fff8e6" stroke-width="3"/><g transform="translate(-12 -12)" stroke="#5a3500" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICON.finish}</g></g>`;
+    const special = t.t !== 'q' && t.t !== 'portal';
+    const col = special ? SPECIAL[t.t].c : CATS[t.cat].c;
+    const glyph = special ? ICON[t.t] : ICON[t.cat];
+    const shape = special ? `<rect x="-13" y="-13" width="26" height="26" rx="5" transform="rotate(45)" fill="${col}" stroke="#fff8e6" stroke-width="2.5"/>`
+      : `<circle r="14" fill="${col}" stroke="#fff8e6" stroke-width="2.5"/>`;
+    const ring = t.t === 'portal' ? `<circle r="19" fill="none" stroke="#7df3ff" stroke-width="2.5" stroke-dasharray="4 3"/>` : '';
+    return `<g data-i="${i}" transform="translate(${tx} ${ty})" filter="url(#sh)">${ring}${shape}<g transform="translate(-8.5 -8.5) scale(.71)" stroke="#fff" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${glyph}</g></g>`;
+  }).join('');
+  const nums = tiles.map((t, i) => (i % 10 === 0 && i > 0 && i < tiles.length - 1) ? `<text x="${(t.x + 18).toFixed(1)}" y="${(t.y - 14).toFixed(1)}" font-size="11" font-weight="800" fill="#fff" stroke="#1a0b20" stroke-width="3" paint-order="stroke">${i}</text>` : '').join('');
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Snowy fantasy map with a winding road of ${tiles.length} squares from Snowhollow Meadows to the Frostspire castle">${defs}
+  <rect width="${W}" height="${H}" fill="url(#bg)"/>${under.join('')}
+  <path d="${road}" fill="none" stroke="#3b2418" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+  <path d="${road}" fill="none" stroke="#e3c38b" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${road}" fill="none" stroke="#c9a46a" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>
+  ${deco.map(d => d[1]).join('')}${castle}${labels.join('')}${tileSvg}${nums}${opts.tokens ? '<g id="toks"></g>' : ''}</svg>`;
+}
+
+/* ================= questions ================= */
+let Q = [];
+const qOf = id => { const b = Q[id]; if (!b) return b; const t = RQI18N.q(id); return t ? {...b, q:t.q, a:t.a} : b; };
+const qReady = fetch('questions.json').then(r => r.json()).then(a => { Q = a.map((x, i) => ({id:i, c:x[0], d:x[1], q:x[2], a:x.slice(3)})); }).catch(e => { console.error(e); toast('Could not load questions'); });
+
+/* ================= storage ================= */
+const Local = {
+  subs:new Set(), mem:{}, bc:null,
+  init(){ try { this.bc = new BroadcastChannel('rq-local'); this.bc.onmessage = e => this.fire(e.data); } catch {} },
+  read(p){ try { const v = localStorage.getItem('rqdb:' + p); if (v != null) return JSON.parse(v); } catch {} return clone(this.mem[p] ?? null); },
+  write(p, v){ if (v == null) delete this.mem[p]; else this.mem[p] = clone(v); try { v == null ? localStorage.removeItem('rqdb:' + p) : localStorage.setItem('rqdb:' + p, JSON.stringify(v)); } catch {} try { this.bc?.postMessage(p); } catch {} this.fire(p); },
+  keys(){ const s = new Set(Object.keys(this.mem)); try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('rqdb:')) s.add(k.slice(5)); } } catch {} return [...s]; },
+  fire(p){ this.subs.forEach(f => f(p)); },
+  watchDoc(p, cb){ const f = q => { if (q === p) cb(this.read(p)); }; this.subs.add(f); setTimeout(() => cb(this.read(p))); return () => this.subs.delete(f); },
+  watchCol(c, cb){ const pre = c + '/'; const emit = () => cb(this.keys().filter(k => k.startsWith(pre) && !k.slice(pre.length).includes('/')).map(k => this.read(k)).filter(Boolean)); const f = q => { if (q.startsWith(pre)) emit(); }; this.subs.add(f); setTimeout(emit); return () => this.subs.delete(f); },
+  async get(p){ return this.read(p); }, async set(p, v){ this.write(p, v); }, async del(p){ this.write(p, null); }
+};
+const unsub = u => () => { try { typeof u === 'function' ? u() : u?.unsubscribe?.(); } catch {} };
+const Remote = {
+  db:null, q:{},
+  watchDoc(p, cb){ return unsub(this.db.doc(p).onSnapshot(s => cb(s.exists ? clone(s.data()) : null), e => { console.warn(e); toast('Connection problem'); })); },
+  watchCol(c, cb){ return unsub(this.db.collection(c).onSnapshot(qs => cb(qs.docs.map(d => clone(d.data())).filter(Boolean)), e => console.warn(e))); },
+  async get(p){ const s = await this.db.doc(p).get(); return s.exists ? clone(s.data()) : null; },
+  chain(p, f){ const n = (this.q[p] || Promise.resolve()).catch(() => {}).then(f); this.q[p] = n; return n; },
+  set(p, v){ return this.chain(p, () => this.db.doc(p).set(v)).catch(e => { console.warn(e); toast(/permission|change|allow|write/i.test(e?.message || '') ? "This game can't be shared from other phones yet: the owner still has to switch on sharing for players." : "Couldn't save: " + (e?.message || 'no permission to write')); throw e; }); },
+  del(p){ return this.chain(p, () => this.db.doc(p).delete()); }
+};
+let Online = null;           // store for online games (Remote, or Local when running outside Claude)
+let onlineState = 'pending'; // pending | ready | none
+
+/* ================= state ================= */
+let myId = ls.get('rq-uid'); if (!myId) { myId = 'u' + rid() + rid(); ls.set('rq-uid', myId); }
+const S = { screen:'home', code:null, hot:false, g:null, players:[], uid:myId, ui:{}, hs:null, unsub:[] };
+const store = () => S.hot ? Local : Online;
+const gpath = () => 'games/' + S.code;
+function seatFor(code){ return ls.get('rq-seat-' + code) || myId; }
+
+function stopWatch(){ S.unsub.forEach(f => f()); S.unsub = []; }
+function go(screen){ S.screen = screen; drop3D(); render(); }
+
+/* ================= rendering root ================= */
+function render(){
+  const f = {home:viewHome, create:viewCreate, join:viewJoin, lobby:viewLobby, hotsetup:viewHotSetup, game:viewGame, end:viewEnd}[S.screen] || viewHome;
+  f();
+}
+
+/* ---------- home ---------- */
+const heroBoard = buildBoard(30, 7);
+function viewHome(){
+  const last = ls.get('rq-last');
+  drop3D();
+  app.innerHTML = `<div class="hero" id="hero">${has3D() ? '' : mapSVG(heroBoard)}<div class="tt"><h1>Christmas Quiz Quest</h1><p>A winter trivia race across a snowy fantasy realm for 3 to 6 heroes</p></div></div>
+  <div class="wrap stack">
+    ${onlineState === 'none' ? `<div class="card small">Online play is not available in this browser. You can still play on one phone below.</div>` : ''}
+    <button class="btn" id="bCreate" ${onlineState !== 'ready' ? 'disabled' : ''}>${onlineState === 'pending' ? 'Connecting…' : 'Create an online game'}</button>
+    <div class="joinrow"><input id="jCode" class="code-in" maxlength="4" placeholder="CODE" autocomplete="off" aria-label="Game code" value="${esc(S.prefill || '')}"><button class="btn alt" id="bJoin" ${onlineState !== 'ready' ? 'disabled' : ''}>Join game</button></div>
+    ${last && onlineState === 'ready' ? `<button class="btn alt sm" id="bLast">Return to game ${esc(last)}</button>` : ''}
+    <button class="btn alt" id="bHot">Pass and play on one phone</button>
+    <div><label>Language</label>${RQI18N.picker('lg')}</div>
+    <button class="link" id="bRules">How to play</button>
+    <p class="mut small" style="text-align:center;margin:0">Each player opens this page on their own phone. One creates the game and shares the 4-letter code.</p>
+  </div>`;
+  $('#bCreate').onclick = () => go('create');
+  $('#bJoin').onclick = () => { S.prefill = $('#jCode').value.trim().toUpperCase(); go('join'); };
+  $('#jCode').onkeydown = e => { if (e.key === 'Enter') $('#bJoin').click(); };
+  $('#bLast') && ($('#bLast').onclick = () => openGame(last, false));
+  $('#bHot').onclick = () => { S.hs = {n:4, len:60, timer:30, names:['','','','','',''], chars:[null,null,null,null,null,null], step:0}; go('hotsetup'); };
+  $('#bRules').onclick = showRules;
+  RQI18N.bindPicker('lg', l => RQI18N.setLang(l));
+  const sb = document.createElement('button'); sb.className = 'menu'; sb.style.cssText = 'position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:4;background:rgba(26,11,32,.6)'; sb.setAttribute('aria-label', 'Music on or off'); sb.innerHTML = ic(RQAudio.musicOn() ? 'note' : 'mute', 22);
+  sb.onclick = () => { if (RQsoundTap()) { sb.innerHTML = ic(RQAudio.musicOn() ? 'note' : 'mute', 22); return; } const on = RQAudio.toggleMusic(); RQAudio.toggleSfx() !== on && RQAudio.toggleSfx(); sb.innerHTML = ic(on ? 'note' : 'mute', 22); };
+  $('#hero').appendChild(sb);
+  if (has3D()) startDemo($('#hero'));
+}
+function startDemo(el){
+  const holder = document.createElement('div'); holder.style.cssText = 'position:absolute;inset:0'; el.prepend(holder);
+  try { W3.world = world3D(holder, heroBoard, {demo:true}); } catch (e) { console.warn(e); return; }
+  const party = shuffle(CHARS.map(c => c.id)).slice(0, 4), pos = [3, 2, 1, 0];
+  const push = () => W3.world?.setPlayers(party.map((c, i) => ({uid:'d' + i, char:c, pos:pos[i]})), null);
+  push();
+  W3.demoT = setInterval(() => { for (let i = 0; i < 4; i++) { pos[i] += 1; if (pos[i] > heroBoard.len - 2) pos[i] = 0; } push(); }, 1100);
+}
+
+/* ---------- create / join ---------- */
+function settingsHTML(len, timer){
+  return `<div><label>Length of the quest</label><div class="seg" id="sLen">
+    ${[[40,'Short','about 45 min'],[60,'Standard','about 75 min'],[80,'Epic','about 100 min']].map(([v,n,t]) => `<button data-v="${v}" aria-pressed="${len === v}"><b>${n}</b><span>${v} squares, ${t}</span></button>`).join('')}
+  </div></div>
+  <div><label>Time to answer</label><div class="seg" id="sTimer">
+    ${[[20,'Quick'],[30,'Normal'],[45,'Relaxed']].map(([v,n]) => `<button data-v="${v}" aria-pressed="${timer === v}"><b>${v} s</b><span>${n}</span></button>`).join('')}
+  </div></div>`;
+}
+function bindSeg(id, cb){ document.querySelectorAll('#' + id + ' button').forEach(b => b.onclick = () => { document.querySelectorAll('#' + id + ' button').forEach(x => x.setAttribute('aria-pressed', x === b)); cb(+b.dataset.v); }); }
+function viewCreate(){
+  const st = S.cfg || (S.cfg = {len:60, timer:30});
+  app.innerHTML = `<div class="wrap stack"><button class="link" id="back" style="justify-self:start">Back</button>
+  <h2 style="font-size:32px">Create a game</h2>
+  <div><label for="nm">Your name</label><input id="nm" maxlength="16" placeholder="e.g. Aria" value="${esc(ls.get('rq-name') || '')}"></div>
+  ${settingsHTML(st.len, st.timer)}
+  <button class="btn" id="go">Create game</button></div>`;
+  $('#back').onclick = () => go('home');
+  bindSeg('sLen', v => st.len = v); bindSeg('sTimer', v => st.timer = v);
+  $('#go').onclick = async () => {
+    const name = $('#nm').value.trim(); if (!name) { toast('Enter your name'); $('#nm').focus(); return; }
+    ls.set('rq-name', name);
+    $('#go').disabled = true;
+    try {
+      let code;
+      for (let i = 0; i < 6; i++) { code = Array.from({length:4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[rnd(24)]).join(''); if (!(await Online.get('games/' + code))) break; }
+      const g = {code, status:'lobby', host:myId, created:Date.now(), settings:{len:st.len, timer:st.timer}, rev:1};
+      await Online.set('games/' + code, g);
+      await Online.set(`games/${code}/players/${myId}`, {uid:myId, name, char:null, joinedAt:Date.now(), pickedAt:0});
+      ls.set('rq-seat-' + code, myId);
+      openGame(code, false);
+    } catch (e) { $('#go').disabled = false; }
+  };
+}
+function viewJoin(){
+  app.innerHTML = `<div class="wrap stack"><button class="link" id="back" style="justify-self:start">Back</button>
+  <h2 style="font-size:32px">Join a game</h2>
+  <div><label for="cd">Game code</label><input id="cd" class="code-in" maxlength="4" placeholder="CODE" value="${esc(S.prefill || '')}" autocomplete="off"></div>
+  <div><label for="nm">Your name</label><input id="nm" maxlength="16" placeholder="e.g. Sofia" value="${esc(ls.get('rq-name') || '')}"></div>
+  <button class="btn" id="go">Join</button></div>`;
+  $('#back').onclick = () => go('home');
+  (S.prefill ? $('#nm') : $('#cd')).focus();
+  $('#go').onclick = async () => {
+    const code = $('#cd').value.trim().toUpperCase(), name = $('#nm').value.trim();
+    if (code.length !== 4) { toast('Enter the 4-letter code'); return; }
+    if (!name) { toast('Enter your name'); return; }
+    ls.set('rq-name', name); $('#go').disabled = true;
+    try {
+      const g = await Online.get('games/' + code);
+      if (!g) { toast('No game with code ' + code); $('#go').disabled = false; return; }
+      if (g.status === 'lobby') {
+        await Online.set(`games/${code}/players/${myId}`, {uid:myId, name, char:null, joinedAt:Date.now(), pickedAt:0});
+        ls.set('rq-seat-' + code, myId);
+      }
+      openGame(code, false);
+    } catch (e) { $('#go').disabled = false; }
+  };
+}
+
+/* ---------- open / watch a game ---------- */
+function openGame(code, hot){
+  drop3D(); stopWatch(); S.code = code; S.hot = hot; S.g = null; S.players = []; S.ui = {}; S.mapKey = null; S.lastRev = -1;
+  S.uid = hot ? myId : seatFor(code);
+  if (!hot) { ls.set('rq-last', code); try { if (location.hash !== '#' + code) history.replaceState(null, '', '#' + code); } catch {} }
+  S.screen = 'wait';
+  app.innerHTML = `<div class="wrap"><p class="mut" style="text-align:center;margin-top:30vh">Opening the gates…</p></div>`;
+  const timer = setTimeout(() => { if (!S.g) { app.innerHTML = `<div class="wrap stack" style="margin-top:20vh;text-align:center"><p>Still connecting… check your connection.</p><button class="btn alt" id="hm">Back to start</button></div>`; $('#hm').onclick = leaveToHome; } }, 10000);
+  S.unsub.push(store().watchDoc('games/' + code, g => { clearTimeout(timer); onGame(g); }));
+  if (!hot) S.unsub.push(Online.watchCol(`games/${code}/players`, ps => { S.players = ps; if (S.screen === 'lobby') viewLobby(); }));
+}
+function leaveToHome(){ drop3D(); stopWatch(); S.code = null; S.g = null; S.hot = false; clearInterval(S.tick); try { history.replaceState(null, '', location.pathname); } catch {} go('home'); }
+
+function onGame(g, local){
+  if (!g) { if (S.screen !== 'home') { toast('That game no longer exists'); ls.del('rq-last'); leaveToHome(); } return; }
+  if (!local && S.g && (g.rev || 0) < (S.g.rev || 0)) return; // stale echo
+  const prev = S.g; S.g = g;
+  if (g.status === 'lobby') { if (S.screen !== 'lobby') S.screen = 'lobby'; viewLobby(); return; }
+  if (g.status === 'finished') { S.screen = 'end'; viewEnd(); return; }
+  if (S.screen !== 'game') { S.screen = 'game'; viewGame(); }
+  else updateGame(prev);
+}
+
+/* ---------- lobby ---------- */
+function charOwners(ps){
+  const own = {};
+  ps.filter(p => p.char).sort((a, b) => (a.pickedAt - b.pickedAt) || (a.uid < b.uid ? -1 : 1)).forEach(p => { if (!own[p.char]) own[p.char] = p; });
+  return own;
+}
+function viewLobby(){
+  const g = S.g; if (!g) return;
+  const ps = S.players.slice().sort((a, b) => a.joinedAt - b.joinedAt);
+  const own = charOwners(ps), me = ps.find(p => p.uid === S.uid);
+  const isHost = g.host === S.uid;
+  const ready = ps.filter(p => p.char && own[p.char]?.uid === p.uid);
+  const canStart = ready.length >= 3 && ready.length <= 6 && ready.length === ps.length;
+  const full = !me && ps.length >= 6;
+  const scrollY = window.scrollY;
+  app.innerHTML = `<div class="wrap stack">
+    <div class="row" style="display:flex;justify-content:space-between;align-items:center"><button class="link" id="leave">Leave</button><button class="link" id="rules">How to play</button></div>
+    <div class="card" style="text-align:center"><div class="mut small">Game code</div><div class="bigcode">${esc(g.code)}</div>
+      <p class="small mut" style="margin:8px 0">Send friends the invite link, or let them open this page and enter the code.</p>
+      <button class="btn alt sm" id="copy" style="margin:0 auto">Share invite link</button>${isHost ? `<p class="small" style="margin:10px 0 0;color:var(--gold)">You are the host: keep this page open and your screen on during the game.</p>` : ''}
+      <p class="small mut" style="margin:8px 0 0">${g.settings.len} squares · ${g.settings.timer} s to answer</p></div>
+    <div><label>Language</label>${RQI18N.picker('lg')}</div>
+    <h3 style="font-size:20px">Party (${ps.length}/6)</h3>
+    <div class="plist">${ps.map(p => { const c = own[p.char]?.uid === p.uid ? p.char : null; return `<div class="prow">${avatar(c, 40)}<span class="nm">${esc(p.name)}${p.uid === S.uid ? ' (you)' : ''}</span><span class="small mut">${c ? esc(CH[c].name) : 'choosing a hero…'}</span>${p.uid === g.host ? `<span style="color:var(--gold)" title="Host">${ic('crown', 20)}</span>` : ''}</div>`; }).join('') || '<p class="mut">Waiting for players…</p>'}</div>
+    ${me ? `<h3 style="font-size:20px;margin-top:6px">Choose your hero</h3>${has3D() ? `<div class="stage" id="stage"></div>` : ''}
+    <div class="chars">${CHARS.map(c => { const o = own[c.id]; const mine = o?.uid === S.uid; const taken = o && !mine; return `<button class="ch ${taken ? 'taken' : ''}" data-c="${c.id}" aria-pressed="${mine}" ${taken ? 'disabled' : ''}>${taken ? `<span class="tag">${esc(o.name)}</span>` : ''}${fullFig(c.id)}<b>${esc(c.name)}</b><span class="cl">${esc(c.cls)}</span><span class="pw"><i>${esc(c.pn)}:</i> ${esc(c.pd)}</span></button>`; }).join('')}</div>` :
+      full ? `<p class="card">This party is full (6 heroes).</p>` : `<button class="btn" id="joinHere">Join this party</button>`}
+    ${isHost ? `<button class="btn gold" id="start" ${canStart ? '' : 'disabled'}>Start the quest</button><p class="small mut" style="text-align:center;margin:0">${canStart ? 'Everyone is ready.' : 'Needs 3 to 6 players, each with a hero.'}</p>`
+      : `<p class="watch">Waiting for the host to start the quest…</p>`}
+  </div>`;
+  window.scrollTo(0, scrollY);
+  mountStage(me && own[me.char]?.uid === S.uid ? me.char : null);
+  $('#leave').onclick = async () => { if (me) await Online.del(`games/${g.code}/players/${S.uid}`).catch(() => {}); ls.del('rq-last'); leaveToHome(); };
+  $('#rules').onclick = showRules;
+  RQI18N.bindPicker('lg', l => RQI18N.setLang(l));
+  $('#copy').onclick = async () => { const url = location.href.split('#')[0] + '#' + g.code; if (navigator.share) { try { await navigator.share({title:'Christmas Quiz Quest', url}); return; } catch (e) { if (e.name === 'AbortError') return; } } navigator.clipboard?.writeText(url).then(() => toast('Link copied'), () => toast('Code: ' + g.code)); };
+  $('#joinHere') && ($('#joinHere').onclick = async () => { const name = ls.get('rq-name') || 'Hero'; await Online.set(`games/${g.code}/players/${S.uid}`, {uid:S.uid, name, char:null, joinedAt:Date.now(), pickedAt:0}); });
+  document.querySelectorAll('.ch').forEach(b => b.onclick = async () => {
+    if (!me) return;
+    const c = b.dataset.c; if (own[c] && own[c].uid !== S.uid) return;
+    await Online.set(`games/${g.code}/players/${S.uid}`, {...me, char:c, pickedAt:Date.now()});
+  });
+  $('#start') && ($('#start').onclick = async () => {
+    $('#start').disabled = true;
+    const order = shuffle(ready.map(p => p.uid));
+    const players = {}; ready.forEach(p => players[p.uid] = newPlayer(p.name, p.char));
+    const ng = {...g, status:'playing', seed:1 + rnd(1e9), order, turn:0, round:1, phase:'roll', p:null, players, used:[], log:['The quest begins!'], final:false, done:0, rev:(g.rev || 0) + 1, ts:Date.now(), t0:Date.now()};
+    await Online.set(gpath(), ng);
+  });
+}
+function mountStage(cid, mode){
+  const el = $('#stage');
+  if (!el) { if (W3.preview) { W3.preview.dispose(); W3.preview = null; } return; }
+  if (W3.world) { W3.world.dispose(); W3.world = null; clearInterval(W3.demoT); }
+  if (W3.preview) { if (W3.preview.el !== el) el.replaceWith(W3.preview.el); }
+  else {
+    try { W3.preview = new RQ3D.Preview(el); } catch (e) { console.warn(e); W3.preview = null; return; }
+    W3.prevChar = undefined;
+  }
+  const st = W3.preview.el;
+  let cap = st.querySelector('.cap');
+  if (!cap) { cap = document.createElement('div'); cap.className = 'cap'; st.appendChild(cap); }
+  cap.innerHTML = cid ? `<b>${esc(CH[cid].name)}</b><span>${esc(CH[cid].cls)} · ${esc(CH[cid].pn)}</span>` : `<span>Tap a hero below to see them here</span>`;
+  if (W3.prevChar !== cid || mode) { W3.preview.setChar(cid, mode); W3.prevChar = cid; }
+}
+const newPlayer = (name, char) => ({name, char, pos:0, score:0, pw:CHARGES, traps:2, skip:0, right:0, wrong:0, done:false, place:0});
+
+/* ---------- pass & play setup ---------- */
+function viewHotSetup(){
+  const h = S.hs; h.langs = h.langs || [];
+  if (h.step === 0) {
+    app.innerHTML = `<div class="wrap stack"><button class="link" id="back" style="justify-self:start">Back</button>
+    <h2 style="font-size:32px">Pass and play</h2><p class="mut" style="margin:0">Everyone shares this phone and passes it on after each turn.</p>
+    <div><label>Number of players</label><div class="seg" style="grid-template-columns:repeat(4,minmax(0,1fr))" id="sN">${[3,4,5,6].map(n => `<button data-v="${n}" aria-pressed="${h.n === n}"><b>${n}</b></button>`).join('')}</div></div>
+    ${settingsHTML(h.len, h.timer)}
+    <button class="btn" id="go">Choose heroes</button></div>`;
+    $('#back').onclick = () => go('home');
+    bindSeg('sN', v => h.n = v); bindSeg('sLen', v => h.len = v); bindSeg('sTimer', v => h.timer = v);
+    $('#go').onclick = () => { h.step = 1; viewHotSetup(); };
+    return;
+  }
+  const i = h.step - 1;
+  const takenBy = {}; h.chars.forEach((c, j) => { if (c && j !== i && j < h.n) takenBy[c] = h.names[j] || 'Player ' + (j + 1); });
+  app.innerHTML = `<div class="wrap stack"><button class="link" id="back" style="justify-self:start">Back</button>
+  <h2 style="font-size:28px">Player ${i + 1} of ${h.n}</h2>
+  <div><label for="nm">Name</label><input id="nm" maxlength="16" placeholder="Player ${i + 1}" value="${esc(h.names[i])}"></div>
+  <div><label>Your language</label>${RQI18N.picker('hl', h.langs[i] || RQI18N.lang)}</div>
+  ${has3D() ? `<div class="stage" id="stage"></div>` : ''}
+  <div class="chars">${CHARS.map(c => { const t = takenBy[c.id]; return `<button class="ch ${t ? 'taken' : ''}" data-c="${c.id}" aria-pressed="${h.chars[i] === c.id}" ${t ? 'disabled' : ''}>${t ? `<span class="tag">${esc(t)}</span>` : ''}${fullFig(c.id)}<b>${esc(c.name)}</b><span class="cl">${esc(c.cls)}</span><span class="pw"><i>${esc(c.pn)}:</i> ${esc(c.pd)}</span></button>`; }).join('')}</div>
+  <button class="btn ${i === h.n - 1 ? 'gold' : ''}" id="go" ${h.chars[i] ? '' : 'disabled'}>${i === h.n - 1 ? 'Start the quest' : 'Next player'}</button></div>`;
+  mountStage(h.chars[i]);
+  $('#nm').oninput = e => h.names[i] = e.target.value;
+  RQI18N.bindPicker('hl', l => { h.langs[i] = l; RQI18N.setLang(l, true); });
+  $('#back').onclick = () => { h.step--; viewHotSetup(); };
+  document.querySelectorAll('.ch').forEach(b => b.onclick = () => { h.chars[i] = b.dataset.c; h.names[i] = $('#nm').value; viewHotSetup(); });
+  $('#go').onclick = () => {
+    h.names[i] = $('#nm').value.trim();
+    if (i < h.n - 1) { h.step++; viewHotSetup(); window.scrollTo(0, 0); return; }
+    const players = {}, order = [];
+    for (let j = 0; j < h.n; j++) { const id = 'p' + j; order.push(id); players[id] = newPlayer(h.names[j] || 'Player ' + (j + 1), h.chars[j]); players[id].lang = h.langs[j] || RQI18N.lang; }
+    const code = 'HOT';
+    const g = {code, hot:true, status:'playing', host:myId, settings:{len:h.len, timer:h.timer}, seed:1 + rnd(1e9), order:shuffle(order), turn:0, round:1, phase:'roll', p:null, players, used:[], log:['The quest begins!'], final:false, done:0, rev:1, ts:Date.now()};
+    Local.write('games/HOT', g);
+    openGame('HOT', true);
+  };
+}
+
+/* ================= game rules ================= */
+const board = g => buildBoard(g.settings.len, g.seed);
+const cur = g => g.order[g.turn];
+const mine = g => g.hot || cur(g) === S.uid;
+const nm = (g, u) => g.players[u]?.name || '?';
+const logp = (g, m) => { g.log = [m, ...(g.log || [])].slice(0, 6); };
+
+/* moving along the road graph */
+function walkFwd(g, start, steps, choice, noFinish){
+  const T = board(g).tiles, len = g.settings.len; let c = start; const path = [];
+  for (let s = 0; s < steps; s++) {
+    if (c === len - 1) break;
+    const n = T[c], nx = n.next[s === 0 && n.fork ? (choice || 0) : 0];
+    if (nx == null || (noFinish && nx === len - 1)) break;
+    if (!g.ign && g.haz && g.haz.some(h => h.sqs.includes(nx))) break;
+    c = nx; path.push(c);
+    if (T[c].fork) break; // crossroads stop every traveller
+  }
+  return {to:c, path};
+}
+function walkBack(g, start, steps){ const T = board(g).tiles; let c = start; const path = []; for (let s = 0; s < steps; s++) { const p = T[c].prev; if (p == null) break; c = p; path.push(c); } return {to:c, path}; }
+function routeBetween(bd, a, b){
+  if (a === b) return [];
+  const fwd = (c, depth) => { if (c === b) return []; if (depth > 24) return null; for (const n of bd.tiles[c].next) { const r = fwd(n, depth + 1); if (r) return [n, ...r]; } return null; };
+  const f = fwd(a, 0); if (f) return f;
+  const back = []; let c = a; for (let i = 0; i < 24; i++) { c = bd.tiles[c].prev; if (c == null) break; back.push(c); if (c === b) return back; }
+  return null;
+}
+const progOf = (g, u) => board(g).tiles[g.players[u].pos].prog;
+function mainRoad(g){ const T = board(g).tiles, out = [0]; let c = 0; for (let i = 0; i < 200; i++) { const n = T[c].next[0]; if (n == null) break; out.push(n); c = n; } return out; }
+function barrierOf(g, pos){ if (!g.haz || !g.haz.length) return null; const n = board(g).tiles[pos].next[0]; return g.haz.find(h => h.sqs.includes(n)) || null; }
+function hazDest(g, hz){ const main = mainRoad(g); return main[Math.max(...hz.sqs.map(s => main.indexOf(s))) + 1]; }
+function doDetour(g){
+  const u = cur(g), P = g.players[u], hz = barrierOf(g, P.pos); if (!hz) return false;
+  const H = HAZ[hz.kind], dest = hazDest(g, hz), fee = Math.min(H.det.pts, P.score);
+  P.score -= fee; P.skip = (P.skip || 0) + H.det.turns;
+  g.p = {rollId:rid(), dice:[], bonus:0, from:P.pos, to:dest, path:[dest], before:{pos:P.pos, score:P.score + fee, pw:P.pw}, route:0, detour:hz.kind};
+  P.pos = dest; logp(g, `${P.name} took the detour around the ${H.n.toLowerCase()}`);
+  land(g);
+}
+function doDash(g){
+  const u = cur(g), P = g.players[u], hz = barrierOf(g, P.pos); if (!hz) return false;
+  const dest = hazDest(g, hz), cat = CK[rnd(CK.length)];
+  g.p = {rollId:rid(), dice:[], bonus:0, from:P.pos, to:dest, path:[dest], before:{pos:P.pos, score:P.score, pw:P.pw}, route:0, dash:hz.kind, kind:'q', tile:'q', cat, sc:false};
+  logp(g, `${P.name} dashes at the ${HAZ[hz.kind].n.toLowerCase()}`);
+  pickQuestion(g, 3, cat);
+}
+function roundEvents(g){
+  const T = board(g).tiles, main = mainRoad(g);
+  g.haz = (g.haz || []).filter(h => { if (h.until >= g.round) return true; logp(g, `The ${HAZ[h.kind].n.toLowerCase()} has cleared`); g.ev = {id:rid(), kind:'clear'}; return false; });
+  if (g.mod && g.mod.until < g.round) g.mod = null;
+  if (g.round < 2 || Math.random() > (window.__EP || 0.7)) return;
+  const act = g.order.filter(u => !g.players[u].done), idx = act.map(u => main.indexOf(g.players[u].pos)).filter(i => i >= 0), lo = idx.length ? Math.min(...idx) : 0;
+  const taken = new Set((g.haz || []).flatMap(h => h.sqs));
+  const free = (i, L) => { const sqs = main.slice(i, i + L); return sqs.length === L && !sqs.some(s => T[s].fork || taken.has(s) || T[s].t === 'finish' || T[s].t === 'start' || act.some(u => g.players[u].pos === s)); };
+  const r = Math.random();
+  let kind = r < 0.28 ? 'volcano' : r < 0.5 ? 'flood' : r < 0.68 ? 'avalanche' : r < 0.82 ? 'blizzard' : 'gifts';
+  if (HAZ[kind] && (g.haz.length >= 2)) kind = 'gifts';
+  if (HAZ[kind]) {
+    const L = HAZ[kind].len, cand = []; for (let i = Math.max(4, lo + 3); i <= Math.min(main.length - 5 - L, lo + 16); i++) if (free(i, L)) cand.push(i);
+    if (!cand.length) kind = 'gifts'; else { const i = cand[rnd(cand.length)], hz = {id:rid(), kind, sqs:main.slice(i, i + L), before:main[i - 1], until:g.round + 2}; g.haz.push(hz); g.ev = {id:rid(), kind, sq:hz.sqs[Math.floor(L / 2)]}; logp(g, `${EVT[kind][0]} The road is blocked`); return; }
+  }
+  if (kind === 'blizzard') { g.mod = {kind:'blizzard', until:g.round}; g.ev = {id:rid(), kind}; logp(g, 'A blizzard sweeps the realm: rolls are 2 lower'); return; }
+  const cand = []; for (let i = Math.max(3, lo + 2); i <= Math.min(main.length - 4, lo + 15); i++) if (free(i, 1) && !(g.gifts && g.gifts[main[i]])) cand.push(main[i]);
+  if (!cand.length || Object.keys(g.gifts || {}).length > 2) return;
+  g.gifts = g.gifts || {}; shuffle(cand).slice(0, 4).forEach(s => { g.gifts[s] = 1; });
+  g.ev = {id:rid(), kind:'gifts', sq:cand[0]}; logp(g, "Santa's sleigh dropped gifts on the road");
+}
+function doRoll(g, opt = {}){
+  const u = cur(g), P = g.players[u];
+  const before = {pos:P.pos, score:P.score, pw:P.pw};
+  const dice = opt.fixed ? [opt.fixed] : opt.wings ? [d6(), d6()] : [d6()];
+  const bonus = opt.grow ? 2 : 0;
+  const total = Math.max(1, dice.reduce((a, b) => a + b, 0) + bonus - (g.mod && g.mod.kind === 'blizzard' ? 2 : 0));
+  const from = P.pos; if (opt.ignore) g.ign = 1; const w = walkFwd(g, from, total, opt.route || 0); delete g.ign;
+  let path = w.path, to = w.to, hit = null;
+  for (let i = 0; i < path.length; i++) { const tr = g.traps && g.traps[path[i]]; if (tr && tr.by !== u) { hit = path[i]; path = path.slice(0, i + 1); to = hit; break; } }
+  g.p = {rollId:rid(), dice, bonus, from, to, path, before, route:opt.route || 0};
+  if (hit != null) g.p.trapSq = hit;
+  if (g.gifts) { let n = 0; for (const sq of path) if (g.gifts[sq]) { n++; delete g.gifts[sq]; } if (n) { P.score += n; g.p.gifts = n; logp(g, `${P.name} picked up ${n} ${n === 1 ? 'gift' : 'gifts'}: +${n}`); } }
+  P.pos = to;
+  const T = board(g).tiles;
+  if (opt.route && T[from].fork) logp(g, `${P.name} took the ${board(g).scs[T[from].fork - 1].name}`);
+  logp(g, `${P.name} rolled ${total}${bonus ? ' (with +2)' : ''}${w.path.length < total && hit == null && to !== g.settings.len - 1 && T[to].fork ? ' and stopped at a crossroads' : ''}`);
+  land(g);
+}
+function springTrap(g){
+  const u = cur(g), P = g.players[u], sq = g.p.trapSq, tr = g.traps[sq], O = g.players[tr.by];
+  delete g.traps[sq];
+  g.p.kind = 'trap'; g.p.trap = {type:tr.type, by:tr.by, sq}; O.score += 1;
+  if (tr.type === 'snare') { P.skip = (P.skip || 0) + 1; logp(g, `${P.name} ran into ${O.name}'s snare net and will miss a turn`); }
+  else if (tr.type === 'bog') { const w = walkBack(g, sq, 3); P.pos = w.to; g.p.back = w.path; logp(g, `${P.name} fell into ${O.name}'s mud bog: back 3 squares`); }
+  else { const st = Math.min(2, P.score); P.score -= st; O.score += st; g.p.stolen = st; logp(g, `${P.name} met ${O.name}'s goblin thief and lost ${st} points`); }
+  g.phase = 'result';
+}
+function trapSpots(g, u){ return Object.values(g.traps || {}).filter(t => t.by === u).length; }
+/* free squares on the main road ahead of the player (never the castle gate) */
+function aheadSquares(g){
+  const T = board(g).tiles, len = g.settings.len, out = []; let c = g.players[cur(g)].pos;
+  for (let d = 1; d <= 12; d++) { const nx = T[c].next[0]; if (nx == null || nx >= len - 1) break; c = nx; if (!(g.traps && g.traps[c])) out.push({sq:c, d}); }
+  return out;
+}
+function canTrap(g){
+  const u = cur(g), P = g.players[u];
+  return !P.done && (P.traps || 0) > 0 && trapSpots(g, u) < 3 && aheadSquares(g).length > 0;
+}
+function layTrap(g, type, d){
+  if (!TRAPS[type] || !canTrap(g)) return false;
+  const tg = aheadSquares(g).find(x => x.d === d); if (!tg) return false;
+  const u = cur(g), P = g.players[u]; g.traps = g.traps || {};
+  g.traps[tg.sq] = {by:u, type}; P.traps--;
+  g.fx = {id:rid(), k:'trapset', u, sq:tg.sq};
+  logp(g, `${P.name} laid a trap on the road`);
+}
+function land(g){
+  const u = cur(g), P = g.players[u], len = g.settings.len, t = board(g).tiles[g.p.to];
+  if (!g.p.path.length) { g.p.kind = 'blocked'; g.phase = 'result'; logp(g, `The road ahead is blocked, ${P.name} cannot move`); return; }
+  if (g.p.trapSq != null) return springTrap(g);
+  if (t.t === 'treasure') { P.score += 1; g.p.kind = 'treasure'; g.phase = 'result'; logp(g, `${P.name} found treasure: +1`); }
+  else if (t.t === 'storm') { const w = walkBack(g, g.p.to, 2); P.pos = w.to; g.p.back = w.path; g.p.kind = 'storm'; g.phase = 'result'; logp(g, `A storm blew ${P.name} back 2 squares`); }
+  else if (t.t === 'fortune') { const i = rnd(CARDS.length); CARDS[i].f(P, g); g.p.kind = 'fortune'; g.p.card = i; g.phase = 'result'; logp(g, `${P.name} drew a fortune card`); }
+  else { g.p.kind = 'q'; g.p.cat = t.cat || null; g.p.tile = t.t; g.p.sc = t.sc >= 0; g.phase = 'choose'; }
+}
+const NEW_FROM = 432; // the newest batch of questions is served first
+const seenQs = () => { try { return new Set(JSON.parse(localStorage.getItem('rq-seenq') || '[]')); } catch (e) { return new Set(); } };
+const markSeen = id => { try { const s = [...seenQs().add(id)]; localStorage.setItem('rq-seenq', JSON.stringify(s.slice(-300))); } catch (e) {} };
+function pickQuestion(g, d, cat){
+  let pool = Q.filter(q => q.c === cat && q.d === d && !g.used.includes(q.id));
+  if (!pool.length) { pool = Q.filter(q => q.c === cat && q.d === d); g.used = g.used.filter(id => !pool.some(q => q.id === id)); }
+  // prefer questions this device has not shown in earlier games (a short memory kept in the browser)
+  const seen = seenQs(), fresh = pool.filter(q => !seen.has(q.id)), newest = fresh.filter(q => q.id >= NEW_FROM);
+  const pick = newest.length ? newest : fresh.length ? fresh : pool, q = pick[rnd(pick.length)];
+  g.used.push(q.id); markSeen(q.id);
+  Object.assign(g.p, {d, cat, qid:q.id, ord:shuffle([0,1,2,3]), out:[], ans:null, ok:null, qAt:Date.now(), bless:false});
+  g.phase = 'question';
+}
+function answer(g, i){
+  const u = cur(g), P = g.players[u], len = g.settings.len, p = g.p;
+  p.ans = i; p.ok = i === 0;
+  if (p.ok) {
+    const pts = DIFF[p.d].pts * (p.bless ? 2 : 1);
+    P.score += pts; p.pts = pts; P.right++;
+    if (p.d === 3 && (P.traps || 0) < 4) { P.traps = (P.traps || 0) + 1; p.trapGain = true; }
+    if (p.dash) { P.pos = p.to; }
+    if (p.tile === 'portal') { const w = walkFwd(g, P.pos, 3, 0, true); p.portalPath = w.path; P.pos = w.to; p.portal = true; }
+    logp(g, `${P.name} answered correctly: +${pts}`);
+    if (P.pos === len - 1) arrive(g, u);
+  } else {
+    P.wrong++; p.pts = 0; P.pos = p.from;
+    if (p.dash) { P.score = Math.max(0, P.score - 1); p.burn = true; }
+    logp(g, `${P.name} ${i < 0 ? 'ran out of time' : 'answered wrong'} and went back`);
+  }
+  g.phase = 'result';
+}
+function arrive(g, u){
+  const P = g.players[u];
+  g.done = (g.done || 0) + 1; P.done = true; P.place = g.done;
+  const bonus = [5, 3, 1][g.done - 1] || 0; P.score += bonus;
+  g.p.arrive = {place:g.done, bonus};
+  if (!g.final) { g.final = true; g.finalAt = Date.now(); logp(g, `${P.name} reached the castle! Final round`); }
+  else logp(g, `${P.name} reached the castle`);
+}
+function endTurn(g){
+  const n = g.order.length;
+  if (g.extra && !g.players[cur(g)].done) { g.extra = false; g.phase = 'roll'; g.p = null; logp(g, `${nm(g, cur(g))} rallies for another turn`); return; }
+  g.extra = false;
+  if (!g.order.some(u => !g.players[u].done)) return finish(g);
+  let i = g.turn, wrapped = false;
+  const adv = () => { i++; if (i >= n) { i = 0; wrapped = true; } };
+  adv();
+  while (g.players[g.order[i]].done || g.players[g.order[i]].skip > 0) { const Q = g.players[g.order[i]]; if (!Q.done) { Q.skip--; logp(g, `${Q.name} is tangled in a net and misses a turn`); } adv(); }
+  if (g.final && wrapped) return finish(g);
+  if (wrapped) { g.round++; if (!g.final) roundEvents(g); }
+  g.turn = i; g.phase = 'roll'; g.p = null;
+}
+function finish(g){ g.status = 'finished'; g.phase = 'end'; g.p = null; }
+
+async function act(fn){
+  if (S.busy) return;
+  const g = clone(S.g);
+  if (fn(g) === false) return;
+  g.rev = (g.rev || 0) + 1; g.ts = Date.now();
+  S.busy = true;
+  onGame(g, true);
+  try { await store().set(gpath(), g); } catch {}
+  S.busy = false;
+}
+function usePower(g){ const P = g.players[cur(g)]; if (P.pw <= 0) return false; P.pw--; logp(g, `${P.name} used ${CH[P.char].pn}`); g.fx = {id:rid(), k:'power', u:cur(g), pw:CH[P.char].pw}; return true; }
+
+/* ================= game view ================= */
+function viewGame(){
+  const g = S.g, bd = board(g);
+  drop3D();
+  const use3D = has3D();
+  app.innerHTML = `<div class="game"><div class="top"><div class="chips" id="chips"></div><button class="menu" id="snd" aria-label="Music on or off">${ic(window.RQAudio?.musicOn() ? 'note' : 'mute', 22)}</button><button class="menu" id="menu" aria-label="Menu">${ic('menu', 22)}</button></div>
+    <div class="mapbox" id="mapbox" style="${use3D ? 'overflow:hidden' : ''}">${use3D ? '<div class="hint3d" id="hint">Drag to look around · pinch to zoom · tap a square</div>' : mapSVG(bd, {tokens:true})}</div>
+    <div class="panel" id="panel"></div><div id="sheet"></div></div>`;
+  S.disp = {}; S.lastRoll = g.p?.rollId || null; S.anim = 0;
+  $('#menu').onclick = showMenu;
+  $('#snd').onclick = () => { if (RQsoundTap()) { $('#snd').innerHTML = ic(RQAudio.musicOn() ? 'note' : 'mute', 22); return; } const on = RQAudio.toggleMusic(); RQAudio.toggleSfx() !== on && RQAudio.toggleSfx(); $('#snd').innerHTML = ic(on ? 'note' : 'mute', 22); toast(on ? 'Music and sounds on' : 'Music and sounds off'); };
+  const tileInfo = i => { const tl = bd.tiles[i], sp = SPECIAL[tl.t]; const tp = S.g.traps && S.g.traps[i]; if (tp) return toast(`A trap laid by ${nm(S.g, tp.by)} waits here. Nobody knows what it does!`); if (tl.fork) return toast(`Crossroads: everyone stops here and may take the ${bd.scs[tl.fork - 1].name}`); if (tl.sc >= 0) return toast(`${bd.scs[tl.sc].name}: ${CATS[tl.cat].n}, Hard questions only`); toast(tl.t === 'q' ? `Square ${Math.round(tl.prog)}: ${CATS[tl.cat].n} question` : tl.t === 'portal' ? `Square ${i}: Portal (${CATS[tl.cat].n}). ${sp.d}` : `${sp.n}: ${sp.d}`); };
+  if (use3D) {
+    try { W3.world = world3D($('#mapbox'), bd, {onTileTap:tileInfo, onDragon:() => window.RQAudio && RQAudio.play('dragon')}); }
+    catch (e) { console.warn(e); $('#mapbox').innerHTML = mapSVG(bd, {tokens:true}); $('#mapbox').style.overflow = ''; }
+    setTimeout(() => { const hn = $('#hint'); if (hn) hn.style.opacity = 0; }, 5000);
+  }
+  $('#mapbox').onclick = e => { const t = e.target.closest('[data-i]'); if (t) tileInfo(+t.dataset.i); };
+  clearInterval(S.tick); S.tick = setInterval(tick, 250);
+  updateGame(null, true);
+}
+function updateGame(prev, first){
+  const g = S.g; if (!$('#panel')) return;
+  // new roll -> dice animation
+  if (g.p?.rollId && g.p.rollId !== S.lastRoll) { S.lastRoll = g.p.rollId; S.anim = Date.now() + 900; window.RQAudio && RQAudio.play('dice'); setTimeout(() => { if (S.screen === 'game') updateGame(); }, 950); }
+  if (prev && cur(prev) !== cur(g)) S.ui = {};
+  if (g.hot) { const L = g.players[cur(g)].lang; if (L && L !== RQI18N.lang) RQI18N.setLang(L, true); }
+  if (!prev || prev.p?.qAt !== g.p?.qAt) S.qLocal = Date.now();
+  renderChips(g); renderTokens(g, first); renderPanel(g); renderSheet(g);
+}
+function renderChips(g){
+  $('#chips').innerHTML = g.order.map(u => { const P = g.players[u]; return `<div class="chip ${u === cur(g) ? 'cur' : ''}">${avatar(P.char, 34)}<div><div class="n">${esc(P.name)}${!g.hot && u === S.uid ? ' (you)' : ''}</div><div class="s">${P.done ? 'at castle' : `sq ${Math.round(progOf(g, u))}/${g.settings.len - 1}`} · ${'●'.repeat(P.pw)}${'○'.repeat(Math.max(0, CHARGES - P.pw))} · ${ic('trap', 12)} ${P.traps || 0}</div></div><div class="sc">${P.score}</div></div>`; }).join('');
+  $('#chips .cur')?.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+}
+function renderTokens(g, first){
+  if (W3.world) {
+    if (Date.now() < S.anim && !first) { setTimeout(() => renderTokens(S.g), S.anim - Date.now() + 20); return; }
+    W3.world.setPlayers(g.order.map(u => ({uid:u, char:g.players[u].char, pos:g.players[u].pos, path:u === cur(g) && g.p && g.players[u].pos === g.p.to ? g.p.path : null})), cur(g), {instant:first});
+    try { const w = W3.world; w.setHazards((g.haz || []).map(h => ({id:h.id, kind:h.kind, sqs:h.sqs, before:h.before})), first); w.setGifts(Object.keys(g.gifts || {}).map(Number), first); w.blizzard(!!g.mod); } catch (e) { console.warn(e); }
+    try { W3.world.setTraps(Object.entries(g.traps || {}).map(([sq, t]) => ({sq:+sq, col:CH[g.players[t.by].char].col}))); } catch (e) {}
+    reactions(g, first);
+    return;
+  }
+  const bd = board(g), layer = $('#toks'); if (!layer) return;
+  if (Date.now() < S.anim && !first) { setTimeout(() => renderTokens(S.g), S.anim - Date.now() + 20); return; }
+  reactions(g, first);
+  // tokens
+  g.order.forEach(u => {
+    if (!layer.querySelector(`[data-u="${u}"]`)) {
+      const P = g.players[u], c = CH[P.char];
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      el.setAttribute('class', 'tok'); el.dataset.u = u;
+      el.innerHTML = `<g filter="url(#sh)"><circle r="12" fill="${c.col}" stroke="#fff" stroke-width="2.5"/><g transform="translate(-7.5 -7.5) scale(.625)" stroke="#fff" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ICON[c.icon]}</g></g>`;
+      layer.appendChild(el);
+      S.disp[u] = g.players[u].pos;
+    }
+  });
+  const place = () => {
+    const at = {};
+    g.order.forEach(u => { const k = S.disp[u]; (at[k] = at[k] || []).push(u); });
+    g.order.forEach(u => {
+      const k = S.disp[u], grp = at[k], idx = grp.indexOf(u), t = bd.tiles[k];
+      let ox = 0, oy = -4;
+      if (grp.length > 1) { const a = idx / grp.length * Math.PI * 2 - Math.PI / 2; ox = Math.cos(a) * 11; oy = Math.sin(a) * 9 - 4; }
+      const el = layer.querySelector(`[data-u="${u}"]`);
+      el.setAttribute('transform', `translate(${(t.x + ox).toFixed(1)} ${(t.y + oy).toFixed(1)})`);
+    });
+    const cu = cur(g); const el = layer.querySelector(`[data-u="${cu}"]`); if (el) layer.appendChild(el);
+  };
+  clearTimeout(S.stepT);
+  const step = () => {
+    let moving = false;
+    g.order.forEach(u => {
+      const target = g.players[u].pos;
+      if (S.disp[u] !== target) { moving = true; const r = routeBetween(bd, S.disp[u], target); S.disp[u] = r && r.length < 12 ? r[0] : target; }
+    });
+    place();
+    if (moving) { followToken(g); S.stepT = setTimeout(step, 190); }
+  };
+  if (first) { place(); followToken(g, true); } else step();
+}
+/* hero reactions and sounds, fired once per event */
+S.seen = S.seen || {};
+function once(key, first, fn){ if (S.seen[key]) return; S.seen[key] = 1; if (!first) fn(); }
+function reactions(g, first){
+  const A = window.RQAudio, w = W3.world, p = g.p, u = cur(g), P = g.players[u];
+  const snd = n => A && A.play(n), fx = (...a) => w && w.fx(...a), fx2 = (m, ...a) => w && w[m] && w[m](...a);
+  if (first) S.seen = {};
+  if (A) A.setMood(g.final ? 'final' : 'calm', g.hot ? 0 : (g.final ? (g.finalAt || g.t0) : g.t0));
+  // thinking while a question is open
+  if (w) w.think(u, g.phase === 'question');
+  if (p && p.rollId) {
+    const id = p.rollId;
+    if (g.phase === 'result' && p.kind === 'q') once('res' + id, first, () => {
+      if (p.ok) { snd('correct'); fx('correct', u, {pts:p.pts}); } else { snd(p.ans < 0 ? 'timeout' : 'wrong'); fx('wrong', u, {timeout:p.ans < 0}); }
+      if (p.portal) setTimeout(() => { snd('portal'); fx('portal', u); }, 900);
+      if (p.arrive) setTimeout(() => { snd('fanfare'); fx('arrive', u); }, 900);
+    });
+    else if (g.phase === 'result') once('res' + id, first, () => {
+      if (p.kind === 'blocked') snd('blocked');
+      else if (p.kind === 'treasure') { snd('treasure'); fx('treasure', u); }
+      else if (p.kind === 'storm') { snd('storm'); fx('storm', u); }
+      else if (p.kind === 'trap') { snd('trap'); fx('trap', u, {type:p.trap.type, by:p.trap.by}); }
+      else if (p.kind === 'fortune') { const good = [0, 2, 4, 5, 6].includes(p.card); snd('fortune'); fx('fortune', u, {good}); }
+    });
+  }
+  if (g.ev) once('ev' + g.ev.id, first, () => { eventBanner(g.ev); snd(EVT[g.ev.kind][2]); fx2('eventFx', g.ev.kind, g.ev.sq); });
+  if (p && p.rollId && p.gifts) once('gift' + p.rollId, first, () => { snd('gift'); fx('gift', u, {n:p.gifts}); });
+  if (p && p.rollId && p.dash) once('dash' + p.rollId, first, () => { snd('dash_' + p.dash); fx('dashgo', u, {kind:p.dash}); });
+  if (p && p.rollId && p.detour) once('det' + p.rollId, first, () => { snd('det_' + p.detour); fx('detour', u, {kind:p.detour}); });
+  if (g.fx) once('fx' + g.fx.id, first, () => {
+    const k = g.fx.k;
+    if (k === 'power') { snd('p_' + (g.fx.pw || 'x')); snd('power'); fx('power', g.fx.u, {color:CH[g.players[g.fx.u].char].col, name:CH[g.players[g.fx.u].char].pn}); }
+    else if (k === 'hex') { snd('hex'); fx('hex', g.fx.u, {to:g.fx.v}); }
+    else if (k === 'trapset') { snd('trapset'); fx('trapset', g.fx.u, {sq:g.fx.sq, color:CH[g.players[g.fx.u].char].col}); }
+    else if (k === 'freeze') { snd('hex'); fx('freeze', g.fx.u, {to:g.fx.v}); }
+    else if (k === 'swap') { snd('portal'); fx('swap', g.fx.u, {to:g.fx.v}); }
+    else if (k === 'steal') { snd('steal'); fx('steal', g.fx.u, {to:g.fx.v}); }
+  });
+  // sounds that do not need the 3D world
+  if (g.phase === 'roll' && !g.hot && u === S.uid) once('turn' + g.round + ':' + g.turn + ':' + (g.extra ? 1 : 0) + ':' + (g.p ? 1 : 0), first, () => snd('yourTurn'));
+}
+function followToken(g, instant){
+  if (W3.world) return;
+  const box = $('#mapbox'), el = $(`#toks [data-u="${cur(g)}"]`); if (!box || !el) return;
+  const r = el.getBoundingClientRect(), br = box.getBoundingClientRect();
+  const y = r.top - br.top + box.scrollTop - box.clientHeight * 0.5;
+  if (Math.abs((r.top - br.top) - box.clientHeight * 0.5) > box.clientHeight * 0.25 || instant) box.scrollTo({top:y, behavior:instant ? 'auto' : 'smooth'});
+}
+
+const dieFace = n => { const P = {1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]}[n] || []; return Array.from({length:9}, (_, i) => `<i style="${P.includes(i + 1) ? '' : 'visibility:hidden'}"></i>`).join(''); };
+const diceHTML = (dice, rolling) => dice.map(d => `<div class="die ${rolling ? 'roll' : ''}">${dieFace(rolling ? d6() : d)}</div>`).join('');
+
+function powerAvail(g, where){
+  const u = cur(g), P = g.players[u]; if (!P || P.pw <= 0 || !mine(g)) return null;
+  const c = CH[P.char], p = g.p;
+  const ok = {
+    roll: PRE_ROLL.includes(c.pw) && g.phase === 'roll' && !(c.pw === 'extra' && g.extra) && !(c.pw === 'steal' && !stealTarget(g)) && !(['hex', 'freeze', 'swap'].includes(c.pw) && !rivalTargets(g, c.pw).length),
+    choose: g.phase === 'choose' && (c.pw === 'reroll' || (c.pw === 'tune' && p.cat)),
+    question: g.phase === 'question' && ((c.pw === 'fifty' && p.out.length === 0) || (c.pw === 'bless' && !p.bless)),
+    result: g.phase === 'result' && ((p.kind === 'q' && !p.ok && (c.pw === 'shield' || (c.pw === 'prayer' && !p.prayed))) || (p.kind !== 'q' && p.kind !== 'trap' && c.pw === 'reroll'))
+  }[where];
+  return ok ? c : null;
+}
+const stealTarget = g => { const u = cur(g); let best = null; g.order.forEach(v => { if (v !== u && g.players[v].score > 0 && (!best || g.players[v].score > g.players[best].score)) best = v; }); return best; };
+const hexTargets = g => g.order.filter(v => v !== cur(g) && !g.players[v].done && g.players[v].pos > 0);
+const inZone = (g, pos) => (g.haz || []).some(h => h.sqs.includes(pos));
+const rivalTargets = (g, pw) => pw === 'hex' ? hexTargets(g) : pw === 'freeze' ? g.order.filter(v => v !== cur(g) && !g.players[v].done) : g.order.filter(v => v !== cur(g) && !g.players[v].done && g.players[v].pos !== g.players[cur(g)].pos && !inZone(g, g.players[v].pos));
+const powerBtn = (c, id, pressed) => `<button class="powerbtn" id="${id}" aria-pressed="${!!pressed}">${avatar(c.id, 32)}<span><b>${esc(c.pn)}</b> <em class="once">1×</em> · ${esc(c.pd)}</span></button>`;
+
+function renderPanel(g){
+  if (W3.world && !S.ui.trap) W3.world.previewTrap(null);
+  const u = cur(g), P = g.players[u], my = mine(g), rolling = Date.now() < S.anim;
+  let html = '';
+  const blockedNow = g.phase === 'roll' && my && !P.done && barrierOf(g, P.pos) && !(board(g).tiles[P.pos].fork && (S.ui.route || 0) === 1);
+  const who = g.hot ? `${esc(P.name)}'s turn` : my ? 'Your turn' : `${esc(P.name)}'s turn`;
+  const sub = `${esc(CH[P.char].name)} · round ${g.round}${g.final ? ' · final round' : ''}`;
+  if (g.phase === 'roll') {
+    const c = powerAvail(g, 'roll'), armed = S.ui.armed;
+    const fk = board(g).tiles[P.pos].fork, bz = my && !P.done ? barrierOf(g, P.pos) : null, blocked = bz && !(fk && (S.ui.route || 0) === 1);
+    html = `<div class="row">${avatar(P.char, 44)}<div class="turnline">${who}<small>${sub}</small></div>${my && !blocked ? `<button class="btn" id="roll" style="flex:none">Roll</button>` : ''}</div>`;
+    if (blocked) {
+      const H = HAZ[bz.kind], left = bz.until - g.round + 1;
+      html += `<div class="haz"><div class="hzt">${ic('warn', 20)}<b>${esc(H.n)} blocks the road ahead!</b></div>
+        <button class="hzb" data-a="wait"><b>Wait here</b><span>End your turn and hope it clears soon (${left} ${left === 1 ? 'round' : 'rounds'} left).</span></button>
+        <button class="hzb" data-a="det"><b>${esc(H.det.n)}</b><span>${esc(H.det.d)}</span></button>
+        ${P.pw > 0 && CH[P.char].pw === 'trail' ? `<button class="hzb" data-a="trail" style="border-style:dashed"><b>${esc(CH[P.char].pn)}</b><span>${esc(CH[P.char].pd)}</span></button>` : ''}
+        <button class="hzb" data-a="dash"><b>${esc(H.dash.n)}</b><span>Answer a Hard question: +3 points and you cross. Wrong: lose 1 point and stay.</span></button></div>`;
+    }
+    if (my && fk && !P.done) {
+      const sc = board(g).scs[fk - 1], rt = S.ui.route || 0;
+      html += `<div style="margin-top:8px"><div class="small" style="font-weight:800;margin-bottom:4px">Crossroads! Which way?</div><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))" id="routes"><button data-r="0" aria-pressed="${rt === 0}"><b>Main road</b><span>any difficulty</span></button><button data-r="1" aria-pressed="${rt === 1}"><b>${esc(sc.name)}</b><span>saves ${sc.save} squares · Hard only</span></button></div></div>`;
+    } else if (!my && fk && !P.done) html += `<p class="small mut" style="margin:6px 0 0">${esc(P.name)} stands at a crossroads.</p>`;
+    if (my && c && !blocked) {
+      html += `<div style="margin-top:8px">${powerBtn(c, 'pw', armed === c.pw)}</div>`;
+      if (armed === 'clock') html += `<div class="pick6">${[1,2,3,4,5,6].map(n => `<button data-n="${n}">${n}</button>`).join('')}</div>`;
+      if (['hex', 'freeze', 'swap'].includes(armed)) html += `<div class="rivals">${rivalTargets(g, armed).map(v => `<button data-v="${v}">${esc(g.players[v].name)}</button>`).join('')}</div>`;
+    }
+    if (my && canTrap(g) && !blocked) {
+      html += `<div style="margin-top:8px"><button class="powerbtn" id="tset" aria-pressed="${!!S.ui.trap}"><span style="display:grid;place-items:center;width:32px">${ic('trap', 26)}</span><span><b>Lay a trap ahead</b> · ${P.traps} left · pick one, hidden from rivals</span></button></div>`;
+      if (S.ui.trap) { const aq = aheadSquares(g), cd = aq.find(x => x.d === S.ui.td) || aq[Math.min(2, aq.length - 1)]; S.ui.td = cd.d; const bd = board(g);
+        html += `<div class="tdist"><button id="tless" aria-label="Closer" ${cd === aq[0] ? 'disabled' : ''}>−</button><div><b>${cd.d} ${cd.d === 1 ? 'square' : 'squares'} ahead</b><small>square ${Math.round(bd.tiles[cd.sq].prog)}</small></div><button id="tmore" aria-label="Further" ${cd === aq[aq.length - 1] ? 'disabled' : ''}>+</button></div>`; if (W3.world) W3.world.previewTrap(cd.sq); }
+      if (S.ui.trap) html += `<div class="traps">${Object.entries(TRAPS).map(([k, t]) => `<button data-t="${k}" style="--tc:${t.c}"><i>${ic(t.ic, 26)}</i><b>${esc(t.n)}</b><span>${esc(t.d)}</span></button>`).join('')}</div>`;
+    }
+    if (!my) html += staleHTML(g);
+  } else {
+    const dice = g.p?.dice && g.p.dice.length ? g.p.dice : [];
+    const t = g.p ? board(g).tiles[g.p.to] : null;
+    const where = t ? (t.t === 'q' ? CATS[t.cat].n : t.t === 'portal' ? 'Portal' : SPECIAL[t.t].n) : '';
+    const special = g.p?.dash ? `${esc(P.name)} dashes through the ${esc(HAZ[g.p.dash].n.toLowerCase())}` : g.p?.detour ? `${esc(P.name)} takes the detour` : '';
+    html = `<div class="row">${dice.length ? diceHTML(dice, rolling) : `<div class="die" style="display:grid;place-items:center">${ic('warn', 30)}</div>`}<div class="turnline">${special ? special : rolling ? `${esc(P.name)} is rolling…` : `${esc(P.name)} rolled ${dice.reduce((a, b) => a + b, 0) + (g.p?.bonus || 0)}`}<small>${rolling && !special ? sub : `moved to square ${Math.round(t?.prog ?? 0)} · ${esc(where)}`}</small></div></div>`;
+    if (!my) html += staleHTML(g);
+  }
+  html += `<div class="log">${esc((g.log || [])[0] || '')}</div>`;
+  $('#panel').innerHTML = (blockedNow ? '' : evStrip(g)) + html;
+  document.querySelectorAll('.hzb').forEach(b => b.onclick = () => { const a = b.dataset.a; S.ui = {}; if (a === 'wait') act(g => { logp(g, `${g.players[cur(g)].name} waits for the road to clear`); endTurn(g); }); else if (a === 'det') act(g => doDetour(g)); else if (a === 'trail') act(g => { if (!usePower(g)) return false; doRoll(g, {ignore:true}); }); else act(g => doDash(g)); });
+  $('#roll') && ($('#roll').onclick = () => {
+    const a = S.ui.armed; if (a === 'clock' || a === 'hex' || a === 'freeze' || a === 'swap') { toast(a === 'clock' ? 'Pick a number first' : 'Pick a rival first'); return; }
+    const route = S.ui.route || 0; S.ui = {};
+    act(g => { const opt = {route}; if (a === 'grow' || a === 'wings' || a === 'trail') { if (!usePower(g)) return false; opt[a === 'trail' ? 'ignore' : a] = true; } doRoll(g, opt); });
+  });
+  $('#tset') && ($('#tset').onclick = () => { S.ui.trap = !S.ui.trap; if (!S.ui.trap && W3.world) W3.world.previewTrap(null); renderPanel(S.g); });
+  const stepT = dd => { const aq = aheadSquares(S.g), k = aq.findIndex(x => x.d === S.ui.td); S.ui.td = aq[Math.max(0, Math.min(aq.length - 1, k + dd))].d; renderPanel(S.g); };
+  $('#tless') && ($('#tless').onclick = () => stepT(-1)); $('#tmore') && ($('#tmore').onclick = () => stepT(1));
+  document.querySelectorAll('.traps button').forEach(b => b.onclick = () => { const t = b.dataset.t, d = S.ui.td; S.ui.trap = false; if (W3.world) W3.world.previewTrap(null); act(g => layTrap(g, t, d)); });
+  document.querySelectorAll('#routes button').forEach(b => b.onclick = () => { S.ui.route = +b.dataset.r; renderPanel(S.g); });
+  $('#pw') && ($('#pw').onclick = () => {
+    const c = CH[P.char];
+    if (c.pw === 'steal') { act(g => { const v = stealTarget(g); if (!v || !usePower(g)) return false; g.players[v].score--; g.players[cur(g)].score++; g.fx = {id:rid(), k:'steal', u:cur(g), v}; logp(g, `${g.players[cur(g)].name} picked 1 point from ${g.players[v].name}'s pocket`); }); return; }
+    if (c.pw === 'extra') { act(g => { if (!usePower(g)) return false; g.extra = true; }); return; }
+    if (c.pw === 'gift') { act(g => { if (!usePower(g)) return false; const Q = g.players[cur(g)]; Q.score++; Q.traps = Math.min(4, (Q.traps || 0) + 1); logp(g, `${Q.name} opened the gift bag: +1 point and +1 trap`); }); return; }
+    S.ui.armed = S.ui.armed === c.pw ? null : c.pw; renderPanel(S.g);
+  });
+  document.querySelectorAll('.pick6 button').forEach(b => b.onclick = () => { const n = +b.dataset.n, route = S.ui.route || 0; S.ui = {}; act(g => { if (!usePower(g)) return false; doRoll(g, {fixed:n, route}); }); });
+  document.querySelectorAll('.rivals button').forEach(b => b.onclick = () => { const v = b.dataset.v, pw = CH[P.char].pw; S.ui = {}; act(g => {
+    if (!usePower(g)) return false; const R = g.players[v], Q = g.players[cur(g)];
+    if (pw === 'freeze') { R.skip = (R.skip || 0) + 1; g.fx = {id:rid(), k:'freeze', u:cur(g), v}; logp(g, `${Q.name} froze ${R.name}: one turn missed`); }
+    else if (pw === 'swap') { const a = Q.pos; Q.pos = R.pos; R.pos = a; g.fx = {id:rid(), k:'swap', u:cur(g), v}; logp(g, `${Q.name} swapped places with ${R.name}`); }
+    else { R.pos = walkBack(g, R.pos, 2).to; g.fx = {id:rid(), k:'hex', u:cur(g), v}; logp(g, `${Q.name} hexed ${R.name}: back 2 squares`); }
+  }); });
+  $('#skip') && ($('#skip').onclick = () => act(g => { const P = g.players[cur(g)]; if (g.p && (g.phase === 'choose' || g.phase === 'question')) P.pos = g.p.from; logp(g, `${P.name}'s turn was skipped`); g.extra = false; endTurn(g); }));
+}
+function evStrip(g){
+  const rows = [], bd = board(g);
+  (g.haz || []).forEach(h => { const a = Math.round(bd.tiles[h.sqs[0]].prog), b = Math.round(bd.tiles[h.sqs[h.sqs.length - 1]].prog), left = h.until - g.round + 1; rows.push(`<div class="evrow">${ic('warn', 16)}<b>${esc(HAZ[h.kind].n)}</b><span>blocks squares ${a}–${b} · ${left} ${left === 1 ? 'round' : 'rounds'} left</span></div>`); });
+  if (g.mod) rows.push(`<div class="evrow">${ic('storm', 16)}<b>Blizzard</b><span>everyone rolls 2 less this round</span></div>`);
+  const gc = Object.keys(g.gifts || {}).length; if (gc) rows.push(`<div class="evrow">${ic('gift', 16)}<b>Gifts</b><span>${gc} on the road ahead: +1 point each</span></div>`);
+  return rows.length ? `<div class="evstrip">${rows.join('')}</div>` : '';
+}
+function eventBanner(ev){
+  const d = EVT[ev.kind]; if (!d) return;
+  document.querySelector('.evban')?.remove();
+  const el = document.createElement('div'); el.className = 'evban ' + ev.kind; el.innerHTML = `<b>${esc(RQI18N.tr(d[0]))}</b><span>${esc(RQI18N.tr(d[1]))}</span>`; document.body.appendChild(el);
+  setTimeout(() => el.remove(), 5200);
+}
+function staleHTML(g){
+  if (g.hot || g.host !== S.uid) return '';
+  const idle = Date.now() - (S.lastChange || Date.now());
+  return idle > 90000 ? `<button class="btn alt sm" id="skip" style="margin-top:8px;width:100%">Skip ${esc(nm(g, cur(g)))}'s turn (not responding)</button>` : '';
+}
+
+function renderSheet(g){
+  const box = $('#sheet');
+  const show = g.phase !== 'roll' && g.p && Date.now() >= S.anim;
+  if (W3.world) W3.world.shift = !!show;
+  if (!show) { box.innerHTML = ''; S.sheetKey = null; return; }
+  const key = [g.rev, S.ui.cat || '', S.uiKey || 0].join('|');
+  if (S.sheetKey === key) return; S.sheetKey = key;
+  const u = cur(g), P = g.players[u], my = mine(g), p = g.p;
+  let h = '';
+  if (g.phase === 'choose') {
+    const t = p.tile;
+    const head = t === 'tavern' ? `<h2 style="font-size:24px">The Tavern</h2><p class="mut" style="margin:0">A friendly innkeeper lets ${my && !g.hot ? 'you' : esc(P.name)} choose any realm.</p>`
+      : t === 'finish' ? `<h2 style="font-size:24px">The Frostspire Gate</h2><p class="mut" style="margin:0">One last question to enter the castle. Choose any realm.</p>`
+      : t === 'portal' ? `<h2 style="font-size:24px">A shimmering portal</h2><p class="mut" style="margin:0">Answer correctly to warp 3 squares ahead.</p>`
+      : p.detour ? `<h2 style="font-size:24px">${esc(P.name)} arrives at square ${Math.round(board(g).tiles[p.to].prog)}</h2><p class="mut" style="margin:0">Safely past the ${esc(HAZ[p.detour].n.toLowerCase())}.</p>`
+      : p.sc ? `<h2 style="font-size:24px">${esc(board(g).scs[board(g).tiles[p.to].sc].name)}</h2>`
+      : `<h2 style="font-size:24px">${esc(P.name)} reached square ${Math.round(board(g).tiles[p.to].prog)}</h2>`;
+    const cat = p.cat || S.ui.cat;
+    h += head;
+    if (!p.cat) {
+      h += my ? `<div class="cats">${CK.map(k => `<button class="cat" data-k="${k}" style="background:${CATS[k].c}" aria-pressed="${S.ui.cat === k}">${ic(k, 22)}${esc(CATS[k].n)}</button>`).join('')}</div>` : `<p class="watch">${esc(P.name)} is choosing a realm…</p>`;
+    } else h += `<div>${catPill(p.cat)}</div>`;
+    if (my) {
+      const hardOnly = !!p.sc;
+      if (hardOnly) h += `<p class="small" style="margin:0;font-weight:700;color:var(--gold)">Shortcut square: only Hard questions here.</p>`;
+      h += `<div><label>${cat ? 'Choose your difficulty' : 'Pick a realm, then a difficulty'}</label><div class="diffs">${[1,2,3].map(d => `<button class="diff d${d}" data-d="${d}" ${cat && (!hardOnly || d === 3) ? '' : 'disabled style="opacity:.3"'}><span>${DIFF[d].n}</span><b>+${DIFF[d].pts}</b><span>point${d > 1 ? 's' : ''}</span></button>`).join('')}</div></div>`;
+      const c = powerAvail(g, 'choose'); if (c) h += powerBtn(c, 'spw');
+    } else h += `<p class="watch">${esc(P.name)} is choosing a difficulty…</p>`;
+  }
+  else if (g.phase === 'question') {
+    const q = qOf(p.qid);
+    h += `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${catPill(p.cat)}<span class="pill" style="background:${['','#2f8f5b','#c27a1c','#b8324a'][p.d]};padding-left:12px">${DIFF[p.d].n} · +${DIFF[p.d].pts * (p.bless ? 2 : 1)}</span></div>
+      <div class="bar"><i id="tbar" style="width:100%"></i></div>
+      <div class="qtext">${esc(q?.q || 'Loading question…')}</div>
+      <div class="opts">${p.ord.map((oi, k) => `<button class="opt ${p.out.includes(oi) ? 'out' : ''}" data-o="${oi}" ${!my || p.out.includes(oi) ? 'disabled' : ''}><span class="k">${'ABCD'[k]}</span><span>${esc(q?.a[oi] || '')}</span></button>`).join('')}</div>`;
+    if (my) { const c = powerAvail(g, 'question'); if (c) h += powerBtn(c, 'spw'); }
+    else h += `<p class="watch">${esc(P.name)} is answering. Play along in your head!</p>`;
+  }
+  else if (g.phase === 'result') {
+    if (p.kind === 'q') {
+      const q = qOf(p.qid);
+      h += `<div class="verdict ${p.ok ? 'ok' : 'bad'}">${p.ok ? `Correct! +${p.pts}` : p.ans < 0 ? "Time's up" : 'Wrong answer'}</div>
+        <div class="qtext" style="font-size:18px">${esc(q?.q || '')}</div>
+        <div class="opts">${p.ord.map((oi, k) => `<button class="opt ${oi === 0 ? 'good' : oi === p.ans ? 'bad' : ''} ${p.out.includes(oi) && oi !== 0 ? 'out' : ''}" disabled><span class="k">${'ABCD'[k]}</span><span>${esc(q?.a[oi] || '')}</span></button>`).join('')}</div>`;
+      if (p.dash && !p.ok) h += `<p style="margin:0;text-align:center;font-weight:700;color:#ff9a8a">${esc(P.name)} is thrown back by the ${esc(HAZ[p.dash].n.toLowerCase())} and loses 1 point.</p>`;
+      if (p.dash && p.ok) h += `<p style="margin:0;text-align:center;font-weight:700">${esc(P.name)} makes it across the ${esc(HAZ[p.dash].n.toLowerCase())}!</p>`;
+      if (p.trapGain) h += `<p style="margin:0;text-align:center;font-weight:700;color:var(--gold)">Hard answer! You found a trap to lay on the road: ${P.traps} in your pack.</p>`;
+      if (p.ok && p.portal) h += `<p style="margin:0;text-align:center;font-weight:700">The portal warps ${esc(P.name)} 3 squares ahead!</p>`;
+      if (p.arrive) h += `<div class="event"><div class="ic" style="background:#e9a826">${ic('crown', 40)}</div><div><b style="font-size:18px">${esc(P.name)} reached the castle!</b><br>${['','First','Second','Third'][p.arrive.place] || 'Also'} to arrive${p.arrive.bonus ? `: +${p.arrive.bonus} bonus points` : ''}.${p.arrive.place === 1 ? ' Everyone else gets one final turn.' : ''}</div></div>`;
+      if (!p.ok) h += p.shield ? `<p style="margin:0;text-align:center;font-weight:700">Stone Wall! ${esc(P.name)} holds the square.</p>` : `<p style="margin:0;text-align:center" class="mut">${esc(P.name)} goes back to square ${Math.round(board(g).tiles[p.from].prog)}.</p>`;
+    } else {
+      const ev = p.kind === 'treasure' ? ['treasure', SPECIAL.treasure.c, 'Treasure!', 'A chest full of gold: +1 point.']
+        : p.kind === 'storm' ? ['storm', SPECIAL.storm.c, 'Storm!', `A howling storm blows ${esc(P.name)} back 2 squares.`]
+        : p.kind === 'blocked' ? ['warn', '#c4651f', 'Road blocked', `${esc(P.name)} cannot get past the barrier and stays put.`]
+        : p.kind === 'trap' ? [TRAPS[p.trap.type].ic, TRAPS[p.trap.type].c, 'Trap sprung!', trapText(g, p)]
+        : ['fortune', SPECIAL.fortune.c, 'Fortune card', esc(CARDS[p.card].t)];
+      h += `<div class="event"><div class="ic" style="background:${ev[1]}">${ic(ev[0], 40)}</div><div><b style="font-size:20px;font-family:Cinzel,serif">${ev[2]}</b><br>${ev[3]}</div></div>`;
+    }
+    if (p.gifts) h += `<p style="margin:0;text-align:center;font-weight:700;color:var(--gold)">${ic('gift', 18)} Gifts on the road: +${p.gifts}</p>`;
+    if (my) {
+      const c = powerAvail(g, 'result'); if (c) h += powerBtn(c, 'spw');
+      const nxt = nextName(g);
+      h += `<button class="btn" id="cont">${g.hot && nxt ? `Pass the phone to ${esc(nxt)}` : 'Continue'}</button>`;
+    } else h += `<p class="watch">Waiting for ${esc(P.name)} to continue…</p>`;
+  }
+  box.innerHTML = `<div class="scrim"></div><div class="sheet" role="dialog" aria-label="Turn"><div>${h}</div></div>`;
+  // bindings
+  box.querySelectorAll('.cat').forEach(b => b.onclick = () => { S.ui.cat = b.dataset.k; renderSheet(S.g); });
+  box.querySelectorAll('.diff').forEach(b => b.onclick = () => { const d = +b.dataset.d, cat = S.g.p.cat || S.ui.cat; if (!cat) return; S.ui.cat = null; act(g => pickQuestion(g, d, cat)); });
+  box.querySelectorAll('.opt:not([disabled])').forEach(b => b.onclick = () => { const o = +b.dataset.o; act(g => { if (g.phase !== 'question') return false; answer(g, o); }); });
+  $('#cont') && ($('#cont').onclick = () => act(g => { if (g.phase !== 'result') return false; endTurn(g); }));
+  $('#spw') && ($('#spw').onclick = () => {
+    const pw = CH[P.char].pw;
+    act(g => {
+      const p = g.p, P = g.players[cur(g)];
+      if (!usePower(g)) return false;
+      if (pw === 'reroll') { Object.assign(P, {pos:p.before.pos, score:p.before.score, pw:p.before.pw - 1}); g.p = null; doRoll(g); }
+      else if (pw === 'tune') { p.cat = null; }
+      else if (pw === 'fifty') { const wrong = [1,2,3].filter(i => !p.out.includes(i)); p.out.push(...shuffle(wrong).slice(0, 2)); }
+      else if (pw === 'bless') { p.bless = true; }
+      else if (pw === 'shield') { P.pos = p.to; p.shield = true; }
+      else if (pw === 'prayer') { P.pos = p.to; P.wrong--; if (p.ans > 0) p.out.push(p.ans); else { const w = [1,2,3].filter(i => !p.out.includes(i)); if (w.length > 1) p.out.push(w[0]); } p.prayed = true; p.ans = null; p.ok = null; p.qAt = Date.now(); g.phase = 'question'; }
+    });
+  });
+  tick();
+}
+const catPill = k => `<span class="pill" style="background:${CATS[k].c}">${ic(k, 22)}${esc(CATS[k].n)}</span>`;
+function trapText(g, p){
+  const V = esc(g.players[cur(g)].name), O = esc(g.players[p.trap.by].name), t = p.trap.type;
+  return t === 'snare' ? `${V} is caught in ${O}'s snare net and will miss the next turn. ${O} gets +1 point.`
+    : t === 'bog' ? `${V} sinks into ${O}'s mud bog and is dragged back 3 squares. ${O} gets +1 point.`
+    : `${V} meets ${O}'s goblin thief and loses ${p.stolen} points. ${O} gets +${1 + p.stolen} points.`;
+}
+function nextName(g){ const t = clone(g); endTurn(t); return t.status === 'finished' || cur(t) === cur(g) ? null : t.players[cur(t)].name; }
+
+function tick(){
+  const g = S.g; if (!g || S.screen !== 'game') return;
+  if (g.phase === 'question' && g.p) {
+    const dur = g.settings.timer * 1000;
+    const start = mine(g) ? g.p.qAt : (S.qLocal || g.p.qAt);
+    const left = Math.max(0, dur - (Date.now() - start));
+    const bar = $('#tbar'); if (bar) bar.style.width = (left / dur * 100) + '%';
+    const sec = Math.ceil(left / 1000); if (sec <= 5 && sec > 0 && S.tickSec !== g.p.qAt + ':' + sec) { S.tickSec = g.p.qAt + ':' + sec; window.RQAudio && RQAudio.play('tick'); }
+    if (mine(g) && left <= 0 && !S.busy) act(g => { if (g.phase !== 'question') return false; answer(g, -1); });
+  }
+}
+
+/* ---------- end ---------- */
+function viewEnd(){
+  stopTick();
+  const g = S.g;
+  const rank = g.order.slice().sort((a, b) => (g.players[b].score - g.players[a].score) || (progOf(g, b) - progOf(g, a)));
+  const w = g.players[rank[0]];
+  drop3D();
+  app.innerHTML = `<div class="hero" style="height:min(40vh,330px)">${has3D() ? '<div class="stage" id="stage" style="position:absolute;inset:0;height:auto;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 80%,#7a4a2a,#2a1538 70%)"></div>' : mapSVG(board(g))}<div class="tt"><h1 style="font-size:clamp(32px,9vw,48px)">${esc(w.name)} wins!</h1><p>${esc(CH[w.char].name)} the ${esc(CH[w.char].cls)} rules the realm with ${w.score} points</p></div></div>
+  <div class="wrap stack"><div class="podium">${rank.map((u, i) => { const P = g.players[u]; return `<div class="pod ${i === 0 ? 'first' : ''}"><div class="pl">${i + 1}</div>${avatar(P.char, 46)}<div><b>${esc(P.name)}</b><div class="small mut">${P.right} right · ${P.wrong} wrong${P.done ? ' · reached the castle' + (P.place === 1 ? ' first' : '') : ` · square ${Math.round(progOf(g, u))}`}</div></div><div class="pt">${P.score}</div></div>`; }).join('')}</div>
+  <button class="btn" id="again">${g.hot ? 'Play again' : 'New game'}</button><button class="btn alt" id="home">Back to start</button></div>`;
+  $('#again').onclick = () => { if (g.hot) { S.hs = {n:g.order.length, len:g.settings.len, timer:g.settings.timer, names:g.order.map(u => g.players[u].name).concat(['','','','','','']).slice(0, 6), chars:g.order.map(u => g.players[u].char).concat([null,null,null,null,null,null]).slice(0, 6), step:1}; stopWatch(); S.hot = false; go('hotsetup'); } else { stopWatch(); ls.del('rq-last'); go('create'); } };
+  $('#home').onclick = () => { ls.del('rq-last'); leaveToHome(); };
+  if (has3D()) { mountStage(w.char, 'cheer'); const cap = $('#stage .cap'); if (cap) cap.remove(); }
+}
+function stopTick(){ clearInterval(S.tick); }
+
+/* ---------- menu & rules ---------- */
+function showMenu(){
+  const g = S.g;
+  const m = document.createElement('div'); m.className = 'modal';
+  const lost = !g.hot && !g.players[S.uid];
+  m.innerHTML = `<div class="stack"><h2 style="font-size:24px">${g.hot ? 'Pass and play' : 'Game ' + esc(g.code)}</h2>
+    ${lost ? `<p class="small mut" style="margin:0">Switched phones? Take back your seat:</p><div class="rivals">${g.order.map(u => `<button data-seat="${u}">${esc(g.players[u].name)}</button>`).join('')}</div>` : ''}
+    <div><label>Language</label>${RQI18N.picker('mlg')}</div>
+    <button class="btn alt" id="mMusic">Music: ${RQAudio.musicOn() ? 'on' : 'off'}</button><button class="btn alt" id="mSfx">Sounds: ${RQAudio.sfxOn() ? 'on' : 'off'}</button>
+    <button class="btn alt" id="mRules">How to play</button>
+    ${!g.hot ? `<button class="btn alt" id="mCopy">Copy game code</button>` : ''}
+    <button class="btn alt" id="mLeave">Leave to start screen</button>
+    <button class="btn" id="mClose">Back to the game</button></div>`;
+  document.body.appendChild(m);
+  const close = () => m.remove();
+  m.onclick = e => { if (e.target === m) close(); };
+  m.querySelector('#mClose').onclick = close;
+  m.querySelector('#mRules').onclick = () => { close(); showRules(); };
+  RQI18N.bindPicker('mlg', l => RQI18N.setLang(l));
+  m.querySelector('#mMusic').onclick = e => { e.target.textContent = 'Music: ' + (RQAudio.toggleMusic() ? 'on' : 'off'); const s = $('#snd'); if (s) s.innerHTML = ic(RQAudio.musicOn() ? 'note' : 'mute', 22); };
+  m.querySelector('#mSfx').onclick = e => { e.target.textContent = 'Sounds: ' + (RQAudio.toggleSfx() ? 'on' : 'off'); };
+  m.querySelector('#mCopy') && (m.querySelector('#mCopy').onclick = () => navigator.clipboard?.writeText(g.code).then(() => toast('Code copied'), () => toast('Code: ' + g.code)));
+  m.querySelector('#mLeave').onclick = () => { close(); leaveToHome(); };
+  m.querySelectorAll('[data-seat]').forEach(b => b.onclick = () => { S.uid = b.dataset.seat; ls.set('rq-seat-' + g.code, S.uid); close(); S.sheetKey = null; updateGame(); toast('You are ' + g.players[S.uid].name); });
+}
+function showRules(){
+  const m = document.createElement('div'); m.className = 'modal';
+  const T = RQI18N.T, tr = RQI18N.tr;
+  m.innerHTML = `<div class="rules"><h2 style="font-size:28px">How to play</h2>
+  <p>${T('Race your hero along the road from Snowhollow Meadows to the Frostspire castle. The quest ends when the first hero reaches the castle and the round is finished. The hero with the <b>most points</b> wins, so being fast is not enough.')}</p>
+  <h3>Your turn</h3><ul><li>${T('Roll the die and move forward.')}</li><li>${T('The colour of your square sets the realm of your question: {cats}.', {cats:CK.map(k => esc(tr(CATS[k].n))).join(', ')})}</li><li>${T('Choose the difficulty: <b>Easy +1</b>, <b>Medium +2</b>, <b>Hard +3</b> points.')}</li><li>${T('Answer before the timer runs out. Wrong or too slow, and you go back to where you started your turn.')}</li></ul>
+  <h3>Crossroads and shortcuts</h3><p>${T('Some roads have a shortcut: a reindeer trail through the pines, a candy cave pass or a rope bridge over an icy river. Every hero stops at a crossroads. On your next turn you choose: stay on the main road, or take the shortcut. It saves several squares, but every square on it asks a <b>Hard</b> question only.')}</p>
+  <h3>Special squares</h3><ul><li>${T('<b>Treasure:</b> +1 point, no question.')}</li><li>${T('<b>Storm:</b> blown back 2 squares.')}</li><li>${T('<b>Fortune:</b> draw a card of good or bad luck.')}</li><li>${T('<b>Portal:</b> answer right and warp 3 squares ahead.')}</li><li>${T('<b>Tavern:</b> choose any realm for your question.')}</li></ul>
+  <h3>Traps</h3><p>${T('Everyone starts with 2 traps, and a correct <b>Hard</b> answer earns another. Before you roll, you may lay one on the road ahead of you, up to 12 squares away, even beyond the leaders: a <b>snare net</b> (the victim misses a turn), a <b>mud bog</b> (back 3 squares) or a <b>goblin thief</b> (steals 2 points). Rivals see that a trap is there but not which one. Whoever walks over it stops on that square and springs it, and you get +1 point. You are never caught by your own traps.')}</p>
+  <h3>Magic in the air</h3><p>${T('Keep an eye on the sky: now and then a dragon flies past and breathes fire, and herds of reindeer, bunnies, foxes and unicorns run through the snowy fields.')}</p>
+  <h3>World events</h3><p>${T('Every round something may happen: a <b>volcano</b> erupts, a <b>flood</b> swallows the road or an <b>avalanche</b> buries it. Heroes stop in front of the barrier and choose: <b>wait</b> until it clears (3 rounds), take the <b>long way around</b> (lose turns, arrive safely) or <b>dash through</b> by answering a Hard question (+3 points, but a wrong answer costs 1 point). A <b>blizzard</b> makes every roll 2 lower for a round, and when <b>Santa\'s sleigh</b> passes it drops gifts on the road: walk over them for +1 point each.')}</p>
+  <h3>Reaching the castle</h3><p>${T('At the gate you answer one final question in any realm. Arrive first for <b>+5</b>, second <b>+3</b>, third <b>+1</b>. When the first hero arrives, everyone else gets one last turn to finish the round.')}</p>
+  <h3>Hero powers</h3><p>${T('Every hero has one special power, ready from the very start and usable once per game, whenever you choose. When you can use it, a gold dashed button appears.')}</p>
+  <ul>${CHARS.map(c => `<li><b>${esc(c.name)}</b> (${esc(tr(c.cls))}): ${esc(tr(c.pn))}. ${esc(tr(c.pd))}</li>`).join('')}</ul>
+  <button class="btn" id="rc" style="width:100%;margin-top:16px">Got it</button></div>`;
+  document.body.appendChild(m);
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  m.querySelector('#rc').onclick = () => m.remove();
+}
+
+
+/* ================= boot ================= */
+async function start(data){
+  Local.init();
+  window.__RQ = {act, mainRoad, roundEvents, rid, S, board, cur, doRoll, walkFwd, routeBetween, clone, get world(){ return W3.world; }};
+  RQI18N.onChange(() => { if (S.screen === 'game' && S.g && $('#sheet')) { S.sheetKey = null; renderSheet(S.g); } });
+  window.RQAudio = window.RQAudio || {play(){}, setMood(){}, music(){}, toggleMusic(){return false}, toggleSfx(){return false}, musicOn(){return false}, sfxOn(){return false}, unlock(){}};
+  window.RQsoundTap = () => Date.now() - (window.__auAt || 0) < 700; // the tap that just woke the audio must not also switch it off
+  const hint = document.createElement('div'); hint.id = 'audioHint'; hint.textContent = 'Tap anywhere to start the music'; hint.style.cssText = 'position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;background:rgba(26,11,32,.85);color:#ffe9b0;border:1px solid #ffb347;border-radius:20px;padding:7px 14px;font-size:13px;pointer-events:none;transition:opacity .4s'; document.body.appendChild(hint);
+  const evs = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+  const un = () => {
+    const was = RQAudio.state && RQAudio.state(); if (was === 'running') return finish();
+    window.__auAt = Date.now(); RQAudio.unlock(); RQAudio.music(true);
+    setTimeout(() => { if (RQAudio.state && RQAudio.state() === 'running') finish(); }, 250);
+  };
+  const finish = () => { evs.forEach(e => removeEventListener(e, un, true)); hint.style.opacity = '0'; setTimeout(() => hint.remove(), 500); const s = $('#snd'); if (s) s.innerHTML = ic(RQAudio.musicOn() ? 'note' : 'mute', 22); };
+  evs.forEach(e => addEventListener(e, un, true));
+  setTimeout(() => { if (RQAudio.state && RQAudio.state() === 'running') finish(); }, 800);
+  addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.disabled && RQAudio.play) RQAudio.play('click'); }, true);
+  if (has3D()) { try { PORTRAITS = RQ3D.portraits(CHARS.map(c => c.id)); } catch (e) { console.warn('portraits', e); } }
+  const h = (location.hash || '').slice(1).toUpperCase();
+  if (/^[A-Z]{4}$/.test(h)) S.prefill = h;
+  render();
+  if (window.claude?.use) {
+    try {
+      const db = await Promise.race([window.claude.use('db'), new Promise(r => setTimeout(() => r(null), 20000))]);
+      if (db) { Remote.db = db; Online = Remote; onlineState = 'ready'; } else onlineState = 'none';
+    } catch { onlineState = 'none'; }
+  } else {
+    let nt; const note = (msg, ms) => { let d = $('#netnote'); clearTimeout(nt); if (!msg) { d && d.remove(); return; } if (!d) { d = document.createElement('div'); d.id = 'netnote'; d.style.cssText = 'position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;background:#7a2036;color:#fff;border-radius:16px;padding:8px 16px;font-size:14px;text-align:center;width:max-content;max-width:88vw'; document.body.appendChild(d); } d.textContent = msg; if (ms) nt = setTimeout(() => note(null), ms); };
+    Online = window.Peer && window.RTCPeerConnection ? makeP2P(Local, {myId, note}) : Local; onlineState = 'ready';
+    if (S.prefill) { S.screen = ls.get('rq-last') === S.prefill ? 'home' : 'join'; render(); }
+  }
+  await qReady;
+  if (data?.code && data.code !== 'HOT' && onlineState === 'ready') return openGame(data.code, false);
+  if (data?.code === 'HOT' && Local.read('games/HOT')?.status === 'playing') return openGame('HOT', true);
+  if (S.screen === 'home') render();
+}
+// remember when the game doc last changed (lets the host skip an idle player)
+setInterval(() => { if (S.g && S.screen === 'game') { if (S.g.rev !== S.lastRev) { S.lastRev = S.g.rev; S.lastChange = Date.now(); } else if (Date.now() - S.lastChange > 90000 && !mine(S.g) && !$('#skip') && S.g.host === S.uid) renderPanel(S.g); } }, 5000);
+window.claude?.hot?.snapshot(() => ({code:S.code}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
