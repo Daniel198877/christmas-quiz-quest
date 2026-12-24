@@ -4,7 +4,7 @@ A 3D winter fantasy trivia board game for 3 to 6 players, each on their own phon
 
 ## Play
 
-The host opens the page, creates a game and shares the invite link or the 4-letter code. The host's phone runs the game, so keep its page open and its screen on. "Pass and play" needs only one phone.
+One player opens the page, creates a game and shares the invite link or the 4-letter code. No phone is in charge: every phone keeps a full copy of the game, so anyone can drop out, reload or come back and keep their seat. "Pass and play" needs only one phone.
 
 ## Put it online
 
@@ -15,7 +15,7 @@ To try it locally, run `python3 -m http.server` in this folder and open http://l
 ## Files
 
 - `index.html`: rules and screens
-- `net.js`: phone-to-phone play over WebRTC. The public PeerJS service introduces the phones to each other.
+- `net.js`: online play. Phones exchange encrypted messages through several public MQTT relays at the same time.
 - `world3d.js`: the 3D world (three.js, loaded from jsDelivr)
 - `audio.js`: music and sound effects
 - `i18n.js`: translations of the interface

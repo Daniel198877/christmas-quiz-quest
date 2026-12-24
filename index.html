@@ -169,14 +169,13 @@ label{font-weight:700;display:block;margin:0 0 6px}
 <div id="app"><div class="wrap"><h1 style="font-size:40px;margin-top:30vh;text-align:center">Christmas Quiz Quest</h1><p class="mut" style="text-align:center">Loading the realm…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
-<script src="i18n.js?v=0540954c"></script>
+<script src="i18n.js?v=4a0300e4"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="gfx.js?v=93d4be49"></script>
 <script src="lite.js?v=3fd98beb"></script>
 <script src="world3d.js?v=f1de27f2"></script>
 <script src="audio.js?v=f7817712"></script>
-<script src="peerjs.min.js?v=ff9d5471"></script>
-<script src="net.js?v=1fafbf87"></script>
+<script src="net.js?v=85b30274"></script>
 <script>
 {
 /* ================= helpers ================= */
@@ -224,7 +223,7 @@ const CHARS = [
   {id:'queen', name:'Isolde', cls:'Frost Queen', col:'#4fb8dc', icon:'snow', pw:'freeze', pn:'Deep Freeze', pd:'A rival misses their next turn.'},
   {id:'viking', name:'Bjorn', cls:'Viking', col:'#9a6a3a', icon:'axe', pw:'trail', pn:'Trailblazer', pd:'Walk straight through blocked roads this turn.'},
   {id:'alchemist', name:'Pip', cls:'Alchemist', col:'#6aa83a', icon:'flask', pw:'swap', pn:'Swap Potion', pd:'Trade places with a rival.'},
-  {id:'santa', name:'Nicholas', cls:'Saint Nick', col:'#d8232f', icon:'gift', pw:'gift', pn:'Gift Bag', pd:'Gain 1 point and 1 trap.'},
+  {id:'santa', name:'Nicholas', cls:'Saint Nick', col:'#d8232f', icon:'gift', pw:'gift', pn:'Gift Bag', pd:'Gain 2 points.'},
   {id:'knight', name:'Sir Cedric', cls:'Knight', col:'#7d8a9c', icon:'shield', pw:'extra', pn:'Rally', pd:'Take another turn after this one.'}
 ];
 const CH = Object.fromEntries(CHARS.map(c => [c.id, c]));
@@ -583,14 +582,14 @@ function mapSVG(bd, opts = {}){
 /* ================= questions ================= */
 let Q = [];
 const qOf = id => { const b = Q[id]; if (!b) return b; const t = RQI18N.q(id); return t ? {...b, q:t.q, a:t.a} : b; };
-const qReady = fetch('questions.json').then(r => r.json()).then(a => { Q = a.map((x, i) => ({id:i, c:x[0], d:x[1], q:x[2], a:x.slice(3)})); }).catch(e => { console.error(e); toast('Could not load questions'); });
+const qReady = fetch('questions.json?v=f96deeea').then(r => r.json()).then(a => { Q = a.map((x, i) => ({id:i, c:x[0], d:x[1], q:x[2], a:x.slice(3)})); }).catch(e => { console.error(e); toast('Could not load questions'); });
 
 /* ================= storage ================= */
 const Local = {
   subs:new Set(), mem:{}, bc:null,
   init(){ try { this.bc = new BroadcastChannel('rq-local'); this.bc.onmessage = e => this.fire(e.data); } catch {} },
   read(p){ try { const v = localStorage.getItem('rqdb:' + p); if (v != null) return JSON.parse(v); } catch {} return clone(this.mem[p] ?? null); },
-  write(p, v){ if (v == null) delete this.mem[p]; else this.mem[p] = clone(v); try { v == null ? localStorage.removeItem('rqdb:' + p) : localStorage.setItem('rqdb:' + p, JSON.stringify(v)); } catch {} try { this.bc?.postMessage(p); } catch {} this.fire(p); },
+  write(p, v){ if (v == null) delete this.mem[p]; else this.mem[p] = clone(v); try { v == null ? localStorage.removeItem('rqdb:' + p) : localStorage.setItem('rqdb:' + p, JSON.stringify(v)); } catch { try { localStorage.removeItem('rqdb:' + p); } catch {} } try { this.bc?.postMessage(p); } catch {} this.fire(p); },
   keys(){ const s = new Set(Object.keys(this.mem)); try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('rqdb:')) s.add(k.slice(5)); } } catch {} return [...s]; },
   fire(p){ this.subs.forEach(f => f(p)); },
   watchDoc(p, cb){ const f = q => { if (q === p) cb(this.read(p)); }; this.subs.add(f); setTimeout(() => cb(this.read(p))); return () => this.subs.delete(f); },
@@ -688,7 +687,7 @@ function viewCreate(){
     $('#go').disabled = true;
     try {
       let code;
-      for (let i = 0; i < 6; i++) { code = Array.from({length:4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[rnd(24)]).join(''); if (!(await Online.get('games/' + code))) break; }
+      for (let i = 0; i < 6; i++) { code = Array.from({length:4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[rnd(24)]).join(''); if (!(await Online.get('games/' + code, true))) break; }
       const g = {code, status:'lobby', host:myId, created:Date.now(), settings:{len:st.len, timer:st.timer}, rev:1};
       await Online.set('games/' + code, g);
       await Online.set(`games/${code}/players/${myId}`, {uid:myId, name, char:null, joinedAt:Date.now(), pickedAt:0});
@@ -716,6 +715,8 @@ function viewJoin(){
       if (g.status === 'lobby') {
         await Online.set(`games/${code}/players/${myId}`, {uid:myId, name, char:null, joinedAt:Date.now(), pickedAt:0});
         ls.set('rq-seat-' + code, myId);
+      } else if (g.players && !g.players[seatFor(code)]) { // back on another phone or browser: the same name gets the same seat
+        const u = g.order.find(u => g.players[u].name.trim().toLowerCase() === name.toLowerCase()); if (u) ls.set('rq-seat-' + code, u);
       }
       openGame(code, false);
     } catch (e) { $('#go').disabled = false; }
@@ -726,14 +727,14 @@ function viewJoin(){
 function openGame(code, hot){
   drop3D(); stopWatch(); S.code = code; S.hot = hot; S.g = null; S.players = []; S.ui = {}; S.mapKey = null; S.lastRev = -1;
   S.uid = hot ? myId : seatFor(code);
-  if (!hot) { ls.set('rq-last', code); try { if (location.hash !== '#' + code) history.replaceState(null, '', '#' + code); } catch {} }
+  if (!hot) { ls.set('rq-last', code); ls.set('rq-in', code); try { if (location.hash !== '#' + code) history.replaceState(null, '', '#' + code); } catch {} }
   S.screen = 'wait';
   app.innerHTML = `<div class="wrap"><p class="mut" style="text-align:center;margin-top:30vh">Opening the gates…</p></div>`;
   const timer = setTimeout(() => { if (!S.g) { app.innerHTML = `<div class="wrap stack" style="margin-top:20vh;text-align:center"><p>Still connecting… check your connection.</p><button class="btn alt" id="hm">Back to start</button></div>`; $('#hm').onclick = leaveToHome; } }, 10000);
   S.unsub.push(store().watchDoc('games/' + code, g => { clearTimeout(timer); onGame(g); }));
   if (!hot) S.unsub.push(Online.watchCol(`games/${code}/players`, ps => { S.players = ps; if (S.screen === 'lobby') viewLobby(); }));
 }
-function leaveToHome(){ drop3D(); stopWatch(); S.code = null; S.g = null; S.hot = false; clearInterval(S.tick); try { history.replaceState(null, '', location.pathname); } catch {} go('home'); }
+function leaveToHome(){ ls.del('rq-in'); drop3D(); stopWatch(); S.code = null; S.g = null; S.hot = false; clearInterval(S.tick); try { history.replaceState(null, '', location.pathname); } catch {} go('home'); }
 
 function onGame(g, local){
   if (!g) { if (S.screen !== 'home') { toast('That game no longer exists'); ls.del('rq-last'); leaveToHome(); } return; }
@@ -765,7 +766,7 @@ function viewLobby(){
     <div class="row" style="display:flex;justify-content:space-between;align-items:center"><button class="link" id="leave">Leave</button><button class="link" id="rules">How to play</button></div>
     <div class="card" style="text-align:center"><div class="mut small">Game code</div><div class="bigcode">${esc(g.code)}</div>
       <p class="small mut" style="margin:8px 0">Send friends the invite link, or let them open this page and enter the code.</p>
-      <button class="btn alt sm" id="copy" style="margin:0 auto">Share invite link</button>${isHost ? `<p class="small" style="margin:10px 0 0;color:var(--gold)">You are the host: keep this page open and your screen on during the game.</p>` : ''}
+      <button class="btn alt sm" id="copy" style="margin:0 auto">Share invite link</button><p class="small" style="margin:10px 0 0;color:var(--gold)">Lost your connection or closed the page? Open the link again and you are back in your place.</p>
       <p class="small mut" style="margin:8px 0 0">${g.settings.len} squares · ${g.settings.timer} s to answer</p></div>
     <div><label>Language</label>${RQI18N.picker('lg')}</div>
     <h3 style="font-size:20px">Party (${ps.length}/6)</h3>
@@ -811,7 +812,8 @@ function mountStage(cid, mode){
   cap.innerHTML = cid ? `<b>${esc(CH[cid].name)}</b><span>${esc(CH[cid].cls)} · ${esc(CH[cid].pn)}</span>` : `<span>Tap a hero below to see them here</span>`;
   if (W3.prevChar !== cid || mode) { W3.preview.setChar(cid, mode); W3.prevChar = cid; }
 }
-const newPlayer = (name, char) => ({name, char, pos:0, score:0, pw:CHARGES, traps:2, skip:0, right:0, wrong:0, done:false, place:0});
+const MAX_TRAPS = 2; // per player, for the whole game
+const newPlayer = (name, char) => ({name, char, pos:0, score:0, pw:CHARGES, traps:MAX_TRAPS, skip:0, right:0, wrong:0, done:false, place:0});
 
 /* ---------- pass & play setup ---------- */
 function viewHotSetup(){
@@ -948,7 +950,6 @@ function springTrap(g){
   else { const st = Math.min(2, P.score); P.score -= st; O.score += st; g.p.stolen = st; logp(g, `${P.name} met ${O.name}'s goblin thief and lost ${st} points`); }
   g.phase = 'result';
 }
-function trapSpots(g, u){ return Object.values(g.traps || {}).filter(t => t.by === u).length; }
 /* free squares on the main road ahead of the player (never the castle gate) */
 function aheadSquares(g){
   const T = board(g).tiles, len = g.settings.len, out = []; let c = g.players[cur(g)].pos;
@@ -957,7 +958,7 @@ function aheadSquares(g){
 }
 function canTrap(g){
   const u = cur(g), P = g.players[u];
-  return !P.done && (P.traps || 0) > 0 && trapSpots(g, u) < 3 && aheadSquares(g).length > 0;
+  return !P.done && (P.traps || 0) > 0 && aheadSquares(g).length > 0;
 }
 function layTrap(g, type, d){
   if (!TRAPS[type] || !canTrap(g)) return false;
@@ -976,15 +977,14 @@ function land(g){
   else if (t.t === 'fortune') { const i = rnd(CARDS.length); CARDS[i].f(P, g); g.p.kind = 'fortune'; g.p.card = i; g.phase = 'result'; logp(g, `${P.name} drew a fortune card`); }
   else { g.p.kind = 'q'; g.p.cat = t.cat || null; g.p.tile = t.t; g.p.sc = t.sc >= 0; g.phase = 'choose'; }
 }
-const NEW_FROM = 432; // the newest batch of questions is served first
-const seenQs = () => { try { return new Set(JSON.parse(localStorage.getItem('rq-seenq') || '[]')); } catch (e) { return new Set(); } };
-const markSeen = id => { try { const s = [...seenQs().add(id)]; localStorage.setItem('rq-seenq', JSON.stringify(s.slice(-300))); } catch (e) {} };
+const seenQs = () => { try { return new Set(JSON.parse(localStorage.getItem('rq-seenq5') || '[]')); } catch (e) { return new Set(); } };
+const markSeen = id => { try { const s = [...seenQs().add(id)]; localStorage.setItem('rq-seenq5', JSON.stringify(s.slice(-300))); } catch (e) {} };
 function pickQuestion(g, d, cat){
   let pool = Q.filter(q => q.c === cat && q.d === d && !g.used.includes(q.id));
   if (!pool.length) { pool = Q.filter(q => q.c === cat && q.d === d); g.used = g.used.filter(id => !pool.some(q => q.id === id)); }
   // prefer questions this device has not shown in earlier games (a short memory kept in the browser)
-  const seen = seenQs(), fresh = pool.filter(q => !seen.has(q.id)), newest = fresh.filter(q => q.id >= NEW_FROM);
-  const pick = newest.length ? newest : fresh.length ? fresh : pool, q = pick[rnd(pick.length)];
+  const seen = seenQs(), fresh = pool.filter(q => !seen.has(q.id));
+  const pick = fresh.length ? fresh : pool, q = pick[rnd(pick.length)];
   g.used.push(q.id); markSeen(q.id);
   Object.assign(g.p, {d, cat, qid:q.id, ord:shuffle([0,1,2,3]), out:[], ans:null, ok:null, qAt:Date.now(), bless:false});
   g.phase = 'question';
@@ -995,7 +995,6 @@ function answer(g, i){
   if (p.ok) {
     const pts = DIFF[p.d].pts * (p.bless ? 2 : 1);
     P.score += pts; p.pts = pts; P.right++;
-    if (p.d === 3 && (P.traps || 0) < 4) { P.traps = (P.traps || 0) + 1; p.trapGain = true; }
     if (p.dash) { P.pos = p.to; }
     if (p.tile === 'portal') { const w = walkFwd(g, P.pos, 3, 0, true); p.portalPath = w.path; P.pos = w.to; p.portal = true; }
     logp(g, `${P.name} answered correctly: +${pts}`);
@@ -1073,7 +1072,7 @@ function updateGame(prev, first){
   renderChips(g); renderTokens(g, first); renderPanel(g); renderSheet(g);
 }
 function renderChips(g){
-  $('#chips').innerHTML = g.order.map(u => { const P = g.players[u]; return `<div class="chip ${u === cur(g) ? 'cur' : ''}">${avatar(P.char, 34)}<div><div class="n">${esc(P.name)}${!g.hot && u === S.uid ? ' (you)' : ''}</div><div class="s">${P.done ? 'at castle' : `sq ${Math.round(progOf(g, u))}/${g.settings.len - 1}`} · ${'●'.repeat(P.pw)}${'○'.repeat(Math.max(0, CHARGES - P.pw))} · ${ic('trap', 12)} ${P.traps || 0}</div></div><div class="sc">${P.score}</div></div>`; }).join('');
+  $('#chips').innerHTML = g.order.map(u => { const P = g.players[u]; return `<div class="chip ${u === cur(g) ? 'cur' : ''}" ${awayNow(g, u) ? 'style="opacity:.5"' : ''}>${avatar(P.char, 34)}<div><div class="n">${esc(P.name)}${!g.hot && u === S.uid ? ' (you)' : ''}</div><div class="s">${P.done ? 'at castle' : `sq ${Math.round(progOf(g, u))}/${g.settings.len - 1}`} · ${'●'.repeat(P.pw)}${'○'.repeat(Math.max(0, CHARGES - P.pw))} · ${ic('trap', 12)} ${P.traps || 0}</div></div><div class="sc">${P.score}</div></div>`; }).join('');
   $('#chips .cur')?.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
 }
 function renderTokens(g, first){
@@ -1221,7 +1220,7 @@ function renderPanel(g){
       if (['hex', 'freeze', 'swap'].includes(armed)) html += `<div class="rivals">${rivalTargets(g, armed).map(v => `<button data-v="${v}">${esc(g.players[v].name)}</button>`).join('')}</div>`;
     }
     if (my && canTrap(g) && !blocked) {
-      html += `<div style="margin-top:8px"><button class="powerbtn" id="tset" aria-pressed="${!!S.ui.trap}"><span style="display:grid;place-items:center;width:32px">${ic('trap', 26)}</span><span><b>Lay a trap ahead</b> · ${P.traps} left · pick one, hidden from rivals</span></button></div>`;
+      html += `<div style="margin-top:8px"><button class="powerbtn" id="tset" aria-pressed="${!!S.ui.trap}"><span style="display:grid;place-items:center;width:32px">${ic('trap', 26)}</span><span><b>Lay a trap ahead</b> · ${P.traps} left for the whole game · hidden from rivals</span></button></div>`;
       if (S.ui.trap) { const aq = aheadSquares(g), cd = aq.find(x => x.d === S.ui.td) || aq[Math.min(2, aq.length - 1)]; S.ui.td = cd.d; const bd = board(g);
         html += `<div class="tdist"><button id="tless" aria-label="Closer" ${cd === aq[0] ? 'disabled' : ''}>−</button><div><b>${cd.d} ${cd.d === 1 ? 'square' : 'squares'} ahead</b><small>square ${Math.round(bd.tiles[cd.sq].prog)}</small></div><button id="tmore" aria-label="Further" ${cd === aq[aq.length - 1] ? 'disabled' : ''}>+</button></div>`; if (W3.world) W3.world.previewTrap(cd.sq); }
       if (S.ui.trap) html += `<div class="traps">${Object.entries(TRAPS).map(([k, t]) => `<button data-t="${k}" style="--tc:${t.c}"><i>${ic(t.ic, 26)}</i><b>${esc(t.n)}</b><span>${esc(t.d)}</span></button>`).join('')}</div>`;
@@ -1252,7 +1251,7 @@ function renderPanel(g){
     const c = CH[P.char];
     if (c.pw === 'steal') { act(g => { const v = stealTarget(g); if (!v || !usePower(g)) return false; g.players[v].score--; g.players[cur(g)].score++; g.fx = {id:rid(), k:'steal', u:cur(g), v}; logp(g, `${g.players[cur(g)].name} picked 1 point from ${g.players[v].name}'s pocket`); }); return; }
     if (c.pw === 'extra') { act(g => { if (!usePower(g)) return false; g.extra = true; }); return; }
-    if (c.pw === 'gift') { act(g => { if (!usePower(g)) return false; const Q = g.players[cur(g)]; Q.score++; Q.traps = Math.min(4, (Q.traps || 0) + 1); logp(g, `${Q.name} opened the gift bag: +1 point and +1 trap`); }); return; }
+    if (c.pw === 'gift') { act(g => { if (!usePower(g)) return false; const Q = g.players[cur(g)]; Q.score += 2; logp(g, `${Q.name} opened the gift bag: +2 points`); }); return; }
     S.ui.armed = S.ui.armed === c.pw ? null : c.pw; renderPanel(S.g);
   });
   document.querySelectorAll('.pick6 button').forEach(b => b.onclick = () => { const n = +b.dataset.n, route = S.ui.route || 0; S.ui = {}; act(g => { if (!usePower(g)) return false; doRoll(g, {fixed:n, route}); }); });
@@ -1262,7 +1261,7 @@ function renderPanel(g){
     else if (pw === 'swap') { const a = Q.pos; Q.pos = R.pos; R.pos = a; g.fx = {id:rid(), k:'swap', u:cur(g), v}; logp(g, `${Q.name} swapped places with ${R.name}`); }
     else { R.pos = walkBack(g, R.pos, 2).to; g.fx = {id:rid(), k:'hex', u:cur(g), v}; logp(g, `${Q.name} hexed ${R.name}: back 2 squares`); }
   }); });
-  $('#skip') && ($('#skip').onclick = () => act(g => { const P = g.players[cur(g)]; if (g.p && (g.phase === 'choose' || g.phase === 'question')) P.pos = g.p.from; logp(g, `${P.name}'s turn was skipped`); g.extra = false; endTurn(g); }));
+  bindSkip();
 }
 function evStrip(g){
   const rows = [], bd = board(g);
@@ -1277,10 +1276,16 @@ function eventBanner(ev){
   const el = document.createElement('div'); el.className = 'evban ' + ev.kind; el.innerHTML = `<b>${esc(RQI18N.tr(d[0]))}</b><span>${esc(RQI18N.tr(d[1]))}</span>`; document.body.appendChild(el);
   setTimeout(() => el.remove(), 5200);
 }
+const awayNow = (g, u) => !g.hot && !!Online.away && Online.away(u);
+/* somebody else's turn takes too long: any player may move the game on */
 function staleHTML(g){
-  if (g.hot || g.host !== S.uid) return '';
-  const idle = Date.now() - (S.lastChange || Date.now());
-  return idle > 90000 ? `<button class="btn alt sm" id="skip" style="margin-top:8px;width:100%">Skip ${esc(nm(g, cur(g)))}'s turn (not responding)</button>` : '';
+  if (g.hot) return '';
+  const u = cur(g), idle = Date.now() - (S.lastChange || Date.now()), away = awayNow(g, u), N = esc(nm(g, u));
+  return (away ? `<p class="small mut" style="margin:8px 0 0">${N}'s phone is away. The game waits and ${N} can come back any time.</p>` : '')
+    + (idle > (away ? 30000 : 90000) ? `<button class="btn alt sm skipb" style="margin-top:8px;width:100%">Skip ${N}'s turn (not responding)</button>` : '');
+}
+function bindSkip(){
+  document.querySelectorAll('.skipb').forEach(b => { const rev = S.g.rev; b.onclick = () => act(g => { if (g.rev !== rev) return false; const P = g.players[cur(g)]; if (g.p && (g.phase === 'choose' || g.phase === 'question')) P.pos = g.p.from; logp(g, `${P.name}'s turn was skipped`); g.extra = false; endTurn(g); }); });
 }
 
 function renderSheet(g){
@@ -1329,7 +1334,6 @@ function renderSheet(g){
         <div class="opts">${p.ord.map((oi, k) => `<button class="opt ${oi === 0 ? 'good' : oi === p.ans ? 'bad' : ''} ${p.out.includes(oi) && oi !== 0 ? 'out' : ''}" disabled><span class="k">${'ABCD'[k]}</span><span>${esc(q?.a[oi] || '')}</span></button>`).join('')}</div>`;
       if (p.dash && !p.ok) h += `<p style="margin:0;text-align:center;font-weight:700;color:#ff9a8a">${esc(P.name)} is thrown back by the ${esc(HAZ[p.dash].n.toLowerCase())} and loses 1 point.</p>`;
       if (p.dash && p.ok) h += `<p style="margin:0;text-align:center;font-weight:700">${esc(P.name)} makes it across the ${esc(HAZ[p.dash].n.toLowerCase())}!</p>`;
-      if (p.trapGain) h += `<p style="margin:0;text-align:center;font-weight:700;color:var(--gold)">Hard answer! You found a trap to lay on the road: ${P.traps} in your pack.</p>`;
       if (p.ok && p.portal) h += `<p style="margin:0;text-align:center;font-weight:700">The portal warps ${esc(P.name)} 3 squares ahead!</p>`;
       if (p.arrive) h += `<div class="event"><div class="ic" style="background:#e9a826">${ic('crown', 40)}</div><div><b style="font-size:18px">${esc(P.name)} reached the castle!</b><br>${['','First','Second','Third'][p.arrive.place] || 'Also'} to arrive${p.arrive.bonus ? `: +${p.arrive.bonus} bonus points` : ''}.${p.arrive.place === 1 ? ' Everyone else gets one final turn.' : ''}</div></div>`;
       if (!p.ok) h += p.shield ? `<p style="margin:0;text-align:center;font-weight:700">Stone Wall! ${esc(P.name)} holds the square.</p>` : `<p style="margin:0;text-align:center" class="mut">${esc(P.name)} goes back to square ${Math.round(board(g).tiles[p.from].prog)}.</p>`;
@@ -1348,8 +1352,10 @@ function renderSheet(g){
       h += `<button class="btn" id="cont">${g.hot && nxt ? `Pass the phone to ${esc(nxt)}` : 'Continue'}</button>`;
     } else h += `<p class="watch">Waiting for ${esc(P.name)} to continue…</p>`;
   }
+  if (!my) h += staleHTML(g);
   box.innerHTML = `<div class="scrim"></div><div class="sheet" role="dialog" aria-label="Turn"><div>${h}</div></div>`;
   // bindings
+  bindSkip();
   box.querySelectorAll('.cat').forEach(b => b.onclick = () => { S.ui.cat = b.dataset.k; renderSheet(S.g); });
   box.querySelectorAll('.diff').forEach(b => b.onclick = () => { const d = +b.dataset.d, cat = S.g.p.cat || S.ui.cat; if (!cat) return; S.ui.cat = null; act(g => pickQuestion(g, d, cat)); });
   box.querySelectorAll('.opt:not([disabled])').forEach(b => b.onclick = () => { const o = +b.dataset.o; act(g => { if (g.phase !== 'question') return false; answer(g, o); }); });
@@ -1386,7 +1392,7 @@ function tick(){
     const left = Math.max(0, dur - (Date.now() - start));
     const bar = $('#tbar'); if (bar) bar.style.width = (left / dur * 100) + '%';
     const sec = Math.ceil(left / 1000); if (sec <= 5 && sec > 0 && S.tickSec !== g.p.qAt + ':' + sec) { S.tickSec = g.p.qAt + ':' + sec; window.RQAudio && RQAudio.play('tick'); }
-    if (mine(g) && left <= 0 && !S.busy) act(g => { if (g.phase !== 'question') return false; answer(g, -1); });
+    if (mine(g) && left <= 0 && !S.busy && (g.hot || !Online.fresh || Online.fresh())) act(g => { if (g.phase !== 'question') return false; answer(g, -1); });
   }
 }
 
@@ -1439,7 +1445,7 @@ function showRules(){
   <h3>Your turn</h3><ul><li>${T('Roll the die and move forward.')}</li><li>${T('The colour of your square sets the realm of your question: {cats}.', {cats:CK.map(k => esc(tr(CATS[k].n))).join(', ')})}</li><li>${T('Choose the difficulty: <b>Easy +1</b>, <b>Medium +2</b>, <b>Hard +3</b> points.')}</li><li>${T('Answer before the timer runs out. Wrong or too slow, and you go back to where you started your turn.')}</li></ul>
   <h3>Crossroads and shortcuts</h3><p>${T('Some roads have a shortcut: a reindeer trail through the pines, a candy cave pass or a rope bridge over an icy river. Every hero stops at a crossroads. On your next turn you choose: stay on the main road, or take the shortcut. It saves several squares, but every square on it asks a <b>Hard</b> question only.')}</p>
   <h3>Special squares</h3><ul><li>${T('<b>Treasure:</b> +1 point, no question.')}</li><li>${T('<b>Storm:</b> blown back 2 squares.')}</li><li>${T('<b>Fortune:</b> draw a card of good or bad luck.')}</li><li>${T('<b>Portal:</b> answer right and warp 3 squares ahead.')}</li><li>${T('<b>Tavern:</b> choose any realm for your question.')}</li></ul>
-  <h3>Traps</h3><p>${T('Everyone starts with 2 traps, and a correct <b>Hard</b> answer earns another. Before you roll, you may lay one on the road ahead of you, up to 12 squares away, even beyond the leaders: a <b>snare net</b> (the victim misses a turn), a <b>mud bog</b> (back 3 squares) or a <b>goblin thief</b> (steals 2 points). Rivals see that a trap is there but not which one. Whoever walks over it stops on that square and springs it, and you get +1 point. You are never caught by your own traps.')}</p>
+  <h3>Traps</h3><p>${T('Everyone has <b>2 traps for the whole game</b>, so choose the moment well. Before you roll, you may lay one on the road ahead of you, up to 12 squares away, even beyond the leaders: a <b>snare net</b> (the victim misses a turn), a <b>mud bog</b> (back 3 squares) or a <b>goblin thief</b> (steals 2 points). Rivals see that a trap is there but not which one. Whoever walks over it stops on that square and springs it, and you get +1 point. You are never caught by your own traps.')}</p>
   <h3>Magic in the air</h3><p>${T('Keep an eye on the sky: now and then a dragon flies past and breathes fire, and herds of reindeer, bunnies, foxes and unicorns run through the snowy fields.')}</p>
   <h3>World events</h3><p>${T('Every round something may happen: a <b>volcano</b> erupts, a <b>flood</b> swallows the road or an <b>avalanche</b> buries it. Heroes stop in front of the barrier and choose: <b>wait</b> until it clears (3 rounds), take the <b>long way around</b> (lose turns, arrive safely) or <b>dash through</b> by answering a Hard question (+3 points, but a wrong answer costs 1 point). A <b>blizzard</b> makes every roll 2 lower for a round, and when <b>Santa\'s sleigh</b> passes it drops gifts on the road: walk over them for +1 point each.')}</p>
   <h3>Reaching the castle</h3><p>${T('At the gate you answer one final question in any realm. Arrive first for <b>+5</b>, second <b>+3</b>, third <b>+1</b>. When the first hero arrives, everyone else gets one last turn to finish the round.')}</p>
@@ -1481,16 +1487,24 @@ async function start(data){
     } catch { onlineState = 'none'; }
   } else {
     let nt; const note = (msg, ms) => { let d = $('#netnote'); clearTimeout(nt); if (!msg) { d && d.remove(); return; } if (!d) { d = document.createElement('div'); d.id = 'netnote'; d.style.cssText = 'position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;background:#7a2036;color:#fff;border-radius:16px;padding:8px 16px;font-size:14px;text-align:center;width:max-content;max-width:88vw'; document.body.appendChild(d); } d.textContent = msg; if (ms) nt = setTimeout(() => note(null), ms); };
-    Online = window.Peer && window.RTCPeerConnection ? makeP2P(Local, {myId, note, onClock:() => RQAudio.resync && RQAudio.resync()}) : Local; if (Online.now) RQAudio.clock = Online.now; onlineState = 'ready';
-    if (S.prefill) { S.screen = ls.get('rq-last') === S.prefill ? 'home' : 'join'; render(); }
+    Online = window.WebSocket && window.crypto && crypto.subtle ? makeNet(Local, {myId, note, onClock:() => RQAudio.resync && RQAudio.resync()}) : Local; if (Online.now) RQAudio.clock = Online.now; onlineState = 'ready';
+    const back = ls.get('rq-in'), bg = back && Local.read('games/' + back); // the page was closed or reloaded in the middle of a game: straight back in
+    if (bg && bg.status !== 'finished' && Date.now() - (bg.ts || bg.created || 0) < 6 * 36e5 && (!S.prefill || S.prefill === back) && S.screen === 'home') { await qReady; return openGame(back, false); }
+    if (S.prefill) { S.screen = ls.get('rq-last') === S.prefill && Local.read('games/' + S.prefill) ? 'home' : 'join'; render(); }
   }
   await qReady;
   if (data?.code && data.code !== 'HOT' && onlineState === 'ready') return openGame(data.code, false);
   if (data?.code === 'HOT' && Local.read('games/HOT')?.status === 'playing') return openGame('HOT', true);
   if (S.screen === 'home') render();
 }
-// remember when the game doc last changed (lets the host skip an idle player)
-setInterval(() => { if (S.g && S.screen === 'game') { if (S.g.rev !== S.lastRev) { S.lastRev = S.g.rev; S.lastChange = Date.now(); } else if (Date.now() - S.lastChange > 90000 && !mine(S.g) && !$('#skip') && S.g.host === S.uid) renderPanel(S.g); } }, 5000);
+// remember when the game last changed, and show when somebody's phone is away
+setInterval(() => {
+  if (!S.g || S.screen !== 'game') return;
+  if (S.g.rev !== S.lastRev) { S.lastRev = S.g.rev; S.lastChange = Date.now(); }
+  if (S.g.hot) return;
+  const k = S.g.rev + staleHTML(S.g) + S.g.order.map(u => +awayNow(S.g, u)); if (k === S.staleKey) return; S.staleKey = k;
+  renderChips(S.g); if (!mine(S.g)) { renderPanel(S.g); S.sheetKey = null; renderSheet(S.g); }
+}, 3000);
 window.claude?.hot?.snapshot(() => ({code:S.code}));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
