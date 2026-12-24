@@ -169,12 +169,12 @@ label{font-weight:700;display:block;margin:0 0 6px}
 <div id="app"><div class="wrap"><h1 style="font-size:40px;margin-top:30vh;text-align:center">Christmas Quiz Quest</h1><p class="mut" style="text-align:center">Loading the realm…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
-<script src="i18n.js?v=4a0300e4"></script>
+<script src="i18n.js?v=8ca46bcf"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="gfx.js?v=93d4be49"></script>
 <script src="lite.js?v=3fd98beb"></script>
-<script src="world3d.js?v=f1de27f2"></script>
-<script src="audio.js?v=4554a97e"></script>
+<script src="world3d.js?v=ac56a884"></script>
+<script src="audio.js?v=2330d8bc"></script>
 <script src="net.js?v=85b30274"></script>
 <script>
 {
@@ -209,29 +209,27 @@ const SPECIAL = {
   finish:{n:'Frostspire Gate', c:'#e9a826', d:'Answer one last question to enter the castle.'}
 };
 const CHARS = [
-  {id:'elf', name:'Aelwyn', cls:'Elf Ranger', col:'#2f9e6e', icon:'bow', pw:'fifty', pn:'Eagle Eye', pd:'Strike out two wrong answers.'},
-  {id:'dwarf', name:'Borin Ironbeard', cls:'Dwarf Guardian', col:'#a8572c', icon:'axe', pw:'shield', pn:'Stone Wall', pd:'After a wrong answer, keep your square.'},
-  {id:'mage', name:'Malakar', cls:'Archmage', col:'#4d5bd6', icon:'staff', pw:'reroll', pn:'Arcane Reroll', pd:'Roll the dice again.'},
-  {id:'paladin', name:'Seraphine', cls:'Paladin', col:'#d29a1c', icon:'sword', pw:'bless', pn:'Divine Favor', pd:'Double points on this question.'},
-  {id:'rogue', name:'Vex', cls:'Rogue', col:'#55606e', icon:'dagger', pw:'steal', pn:'Pickpocket', pd:'Steal 1 point from the leader.'},
-  {id:'bard', name:'Lyra', cls:'Bard', col:'#c4417e', icon:'lute', pw:'tune', pn:'Change the Tune', pd:'Switch to any realm you like.'},
-  {id:'druid', name:'Thorne', cls:'Druid', col:'#5d8f22', icon:'leaf', pw:'grow', pn:'Wild Growth', pd:'Add 2 to your next roll.'},
-  {id:'rider', name:'Kaida', cls:'Dragon Rider', col:'#d0452f', icon:'wing', pw:'wings', pn:'Dragon Wings', pd:'Roll two dice this turn.'},
-  {id:'cleric', name:'Brother Orin', cls:'Cleric', col:'#2a92b8', icon:'cup', pw:'prayer', pn:'Second Prayer', pd:'After a wrong answer, try again.'},
-  {id:'witch', name:'Nyx', cls:'Shadow Witch', col:'#7a3fb0', icon:'moon', pw:'hex', pn:'Hex', pd:'Send a rival back 2 squares.'},
-  {id:'gnome', name:'Grimble', cls:'Gnome Tinkerer', col:'#c46b1c', icon:'gear', pw:'clock', pn:'Clockwork Dice', pd:'Choose your roll, 1 to 6.'},
-  {id:'queen', name:'Isolde', cls:'Frost Queen', col:'#4fb8dc', icon:'snow', pw:'freeze', pn:'Deep Freeze', pd:'A rival misses their next turn.'},
-  {id:'viking', name:'Bjorn', cls:'Viking', col:'#9a6a3a', icon:'axe', pw:'trail', pn:'Trailblazer', pd:'Walk straight through blocked roads this turn.'},
-  {id:'alchemist', name:'Pip', cls:'Alchemist', col:'#6aa83a', icon:'flask', pw:'swap', pn:'Swap Potion', pd:'Trade places with a rival.'},
-  {id:'santa', name:'Nicholas', cls:'Saint Nick', col:'#d8232f', icon:'gift', pw:'gift', pn:'Gift Bag', pd:'Gain 2 points.'},
-  {id:'knight', name:'Sir Cedric', cls:'Knight', col:'#7d8a9c', icon:'shield', pw:'extra', pn:'Rally', pd:'Take another turn after this one.'}
+  {id:'elf', name:'Aelwyn', cls:'Elf Ranger', col:'#2f9e6e', icon:'bow', pn:'Arrow Rain', back:3, fly:1, pd:'Magic arrows chase the victim back 3 squares.'},
+  {id:'dwarf', name:'Borin Ironbeard', cls:'Dwarf Guardian', col:'#a8572c', icon:'axe', pn:'Rockslide', back:3, fly:1, pd:'Falling boulders knock the victim back 3 squares.'},
+  {id:'mage', name:'Malakar', cls:'Archmage', col:'#4d5bd6', icon:'staff', pn:'Arcane Vortex', back:3, fly:1, pd:'A magic whirlpool swallows the victim: back 3 squares.'},
+  {id:'paladin', name:'Seraphine', cls:'Paladin', col:'#d29a1c', icon:'sword', pn:'Cage of Light', skip:1, pd:'Bars of holy light hold the victim: one turn missed.'},
+  {id:'rogue', name:'Vex', cls:'Rogue', col:'#55606e', icon:'dagger', pn:'Smoke and Daggers', steal:2, pd:'Pockets are picked in the smoke: 2 points stolen.'},
+  {id:'bard', name:'Lyra', cls:'Bard', col:'#c4417e', icon:'lute', pn:'Endless Dance', skip:1, pd:'The victim cannot stop dancing: one turn missed.'},
+  {id:'druid', name:'Thorne', cls:'Druid', col:'#5d8f22', icon:'leaf', pn:'Grasping Roots', skip:1, pd:'Living roots grab the victim: one turn missed.'},
+  {id:'rider', name:'Kaida', cls:'Dragon Rider', col:'#d0452f', icon:'wing', pn:'Dragon Ambush', back:3, fly:1, pd:'The dragon breathes fire: the victim flies back 3 squares.'},
+  {id:'cleric', name:'Brother Orin', cls:'Cleric', col:'#2a92b8', icon:'cup', pn:'Giant Bell', skip:1, pd:'A church bell drops over the victim: one turn missed.'},
+  {id:'witch', name:'Nyx', cls:'Shadow Witch', col:'#7a3fb0', icon:'moon', pn:'Toad Curse', back:2, steal:1, pd:'The victim turns into a toad: back 2 squares and 1 point stolen.'},
+  {id:'gnome', name:'Grimble', cls:'Gnome Tinkerer', col:'#c46b1c', icon:'gear', pn:'Spring Catapult', back:3, fly:1, pd:'A giant spring launches the victim back 3 squares.'},
+  {id:'queen', name:'Isolde', cls:'Frost Queen', col:'#4fb8dc', icon:'snow', pn:'Ice Prison', skip:1, pd:'The victim is frozen in a block of ice: one turn missed.'},
+  {id:'viking', name:'Bjorn', cls:'Viking', col:'#9a6a3a', icon:'axe', pn:'Thunder Hammer', back:2, steal:1, fly:1, pd:'Lightning strikes: back 2 squares and 1 point stolen.'},
+  {id:'alchemist', name:'Pip', cls:'Alchemist', col:'#6aa83a', icon:'flask', pn:'Exploding Potion', back:2, steal:1, fly:1, pd:'Boom! Back 2 squares and 1 point stolen.'},
+  {id:'santa', name:'Nicholas', cls:'Saint Nick', col:'#d8232f', icon:'gift', pn:'Naughty Present', steal:2, pd:'A present with a nasty surprise: 2 points stolen.'},
+  {id:'knight', name:'Sir Cedric', cls:'Knight', col:'#7d8a9c', icon:'shield', pn:'Iron Gate', steal:2, pd:'Gates crash down and the victim pays a toll of 2 points.'}
 ];
 const CH = Object.fromEntries(CHARS.map(c => [c.id, c]));
-const TRAPS = {
-  snare:{n:'Snare net', c:'#c9a45a', ic:'net', d:'The victim is caught and misses their next turn.'},
-  bog:{n:'Mud bog', c:'#8a5a2c', ic:'bog', d:'The victim is thrown back 3 squares.'},
-  goblin:{n:'Goblin thief', c:'#58a63a', ic:'goblin', d:'The victim loses 2 points to the goblin, and you get them.'}
-};
+// every hero's special power is their own trap: skip (turns), back (squares), steal (points)
+const OLD_TRAP = {snare:'queen', bog:'dwarf', goblin:'rogue'}; // games started before heroes had their own traps
+const trapId = t => CH[t] ? t : OLD_TRAP[t] || 'queen';
 const HAZ = {
   volcano:{n:'Volcano', det:{n:'Climb around the crater', d:'Lose 2 turns, then arrive safely.', turns:2, pts:0}, dash:{n:'Dash across the lava'}, len:3},
   flood:{n:'Flood', det:{n:'Take the ferry', d:'Pay 1 point and lose 1 turn.', turns:1, pts:1}, dash:{n:'Swim across'}, len:3},
@@ -245,8 +243,6 @@ const EVT = {
   gifts:["Santa's sleigh passes by!", 'Gifts fell on the road ahead: walk over them for +1 point each.', 'sleigh'],
   clear:['The road is open again', 'The blockage has cleared.', 'clear']
 };
-const PRE_ROLL = ['steal','grow','wings','clock','hex','extra','freeze','trail','swap','gift'];
-const CHARGES = 1;
 const CARDS = [
   {t:'A griffin swoops down and carries you 3 squares ahead.', f:(P,g) => { P.pos = walkFwd(g, P.pos, 3, 0, true).to; }},
   {t:'Bandits on the road! You lose 1 point.', f:P => { P.score = Math.max(0, P.score - 1); }},
@@ -772,7 +768,7 @@ function viewLobby(){
     <h3 style="font-size:20px">Party (${ps.length}/6)</h3>
     <div class="plist">${ps.map(p => { const c = own[p.char]?.uid === p.uid ? p.char : null; return `<div class="prow">${avatar(c, 40)}<span class="nm">${esc(p.name)}${p.uid === S.uid ? ' (you)' : ''}</span><span class="small mut">${c ? esc(CH[c].name) : 'choosing a hero…'}</span>${p.uid === g.host ? `<span style="color:var(--gold)" title="Host">${ic('crown', 20)}</span>` : ''}</div>`; }).join('') || '<p class="mut">Waiting for players…</p>'}</div>
     ${me ? `<h3 style="font-size:20px;margin-top:6px">Choose your hero</h3>${has3D() ? `<div class="stage" id="stage"></div>` : ''}
-    <div class="chars">${CHARS.map(c => { const o = own[c.id]; const mine = o?.uid === S.uid; const taken = o && !mine; return `<button class="ch ${taken ? 'taken' : ''}" data-c="${c.id}" aria-pressed="${mine}" ${taken ? 'disabled' : ''}>${taken ? `<span class="tag">${esc(o.name)}</span>` : ''}${fullFig(c.id)}<b>${esc(c.name)}</b><span class="cl">${esc(c.cls)}</span><span class="pw"><i>${esc(c.pn)}:</i> ${esc(c.pd)}</span></button>`; }).join('')}</div>` :
+    <div class="chars">${CHARS.map(c => { const o = own[c.id]; const mine = o?.uid === S.uid; const taken = o && !mine; return `<button class="ch ${taken ? 'taken' : ''}" data-c="${c.id}" aria-pressed="${mine}" ${taken ? 'disabled' : ''}>${taken ? `<span class="tag">${esc(o.name)}</span>` : ''}${fullFig(c.id)}<b>${esc(c.name)}</b><span class="cl">${esc(c.cls)}</span><span class="pw"><i>${esc(c.pn)}</i> <em class="once">2×</em> ${esc(c.pd)}</span></button>`; }).join('')}</div>` :
       full ? `<p class="card">This party is full (6 heroes).</p>` : `<button class="btn" id="joinHere">Join this party</button>`}
     ${isHost ? `<button class="btn gold" id="start" ${canStart ? '' : 'disabled'}>Start the quest</button><p class="small mut" style="text-align:center;margin:0">${canStart ? 'Everyone is ready.' : 'Needs 3 to 6 players, each with a hero.'}</p>`
       : `<p class="watch">Waiting for the host to start the quest…</p>`}
@@ -813,7 +809,7 @@ function mountStage(cid, mode){
   if (W3.prevChar !== cid || mode) { W3.preview.setChar(cid, mode); W3.prevChar = cid; }
 }
 const MAX_TRAPS = 2; // per player, for the whole game
-const newPlayer = (name, char) => ({name, char, pos:0, score:0, pw:CHARGES, traps:MAX_TRAPS, skip:0, right:0, wrong:0, done:false, place:0});
+const newPlayer = (name, char) => ({name, char, pos:0, score:0, traps:MAX_TRAPS, skip:0, right:0, wrong:0, done:false, place:0});
 
 /* ---------- pass & play setup ---------- */
 function viewHotSetup(){
@@ -836,7 +832,7 @@ function viewHotSetup(){
   <div><label for="nm">Name</label><input id="nm" maxlength="16" placeholder="Player ${i + 1}" value="${esc(h.names[i])}"></div>
   <div><label>Your language</label>${RQI18N.picker('hl', h.langs[i] || RQI18N.lang)}</div>
   ${has3D() ? `<div class="stage" id="stage"></div>` : ''}
-  <div class="chars">${CHARS.map(c => { const t = takenBy[c.id]; return `<button class="ch ${t ? 'taken' : ''}" data-c="${c.id}" aria-pressed="${h.chars[i] === c.id}" ${t ? 'disabled' : ''}>${t ? `<span class="tag">${esc(t)}</span>` : ''}${fullFig(c.id)}<b>${esc(c.name)}</b><span class="cl">${esc(c.cls)}</span><span class="pw"><i>${esc(c.pn)}:</i> ${esc(c.pd)}</span></button>`; }).join('')}</div>
+  <div class="chars">${CHARS.map(c => { const t = takenBy[c.id]; return `<button class="ch ${t ? 'taken' : ''}" data-c="${c.id}" aria-pressed="${h.chars[i] === c.id}" ${t ? 'disabled' : ''}>${t ? `<span class="tag">${esc(t)}</span>` : ''}${fullFig(c.id)}<b>${esc(c.name)}</b><span class="cl">${esc(c.cls)}</span><span class="pw"><i>${esc(c.pn)}</i> <em class="once">2×</em> ${esc(c.pd)}</span></button>`; }).join('')}</div>
   <button class="btn ${i === h.n - 1 ? 'gold' : ''}" id="go" ${h.chars[i] ? '' : 'disabled'}>${i === h.n - 1 ? 'Start the quest' : 'Next player'}</button></div>`;
   mountStage(h.chars[i]);
   $('#nm').oninput = e => h.names[i] = e.target.value;
@@ -869,7 +865,7 @@ function walkFwd(g, start, steps, choice, noFinish){
     if (c === len - 1) break;
     const n = T[c], nx = n.next[s === 0 && n.fork ? (choice || 0) : 0];
     if (nx == null || (noFinish && nx === len - 1)) break;
-    if (!g.ign && g.haz && g.haz.some(h => h.sqs.includes(nx))) break;
+    if (g.haz && g.haz.some(h => h.sqs.includes(nx))) break;
     c = nx; path.push(c);
     if (T[c].fork) break; // crossroads stop every traveller
   }
@@ -891,14 +887,14 @@ function doDetour(g){
   const u = cur(g), P = g.players[u], hz = barrierOf(g, P.pos); if (!hz) return false;
   const H = HAZ[hz.kind], dest = hazDest(g, hz), fee = Math.min(H.det.pts, P.score);
   P.score -= fee; P.skip = (P.skip || 0) + H.det.turns;
-  g.p = {rollId:rid(), dice:[], bonus:0, from:P.pos, to:dest, path:[dest], before:{pos:P.pos, score:P.score + fee, pw:P.pw}, route:0, detour:hz.kind};
+  g.p = {rollId:rid(), dice:[], bonus:0, from:P.pos, to:dest, path:[dest], before:{pos:P.pos, score:P.score + fee}, route:0, detour:hz.kind};
   P.pos = dest; logp(g, `${P.name} took the detour around the ${H.n.toLowerCase()}`);
   land(g);
 }
 function doDash(g){
   const u = cur(g), P = g.players[u], hz = barrierOf(g, P.pos); if (!hz) return false;
   const dest = hazDest(g, hz), cat = CK[rnd(CK.length)];
-  g.p = {rollId:rid(), dice:[], bonus:0, from:P.pos, to:dest, path:[dest], before:{pos:P.pos, score:P.score, pw:P.pw}, route:0, dash:hz.kind, kind:'q', tile:'q', cat, sc:false};
+  g.p = {rollId:rid(), dice:[], bonus:0, from:P.pos, to:dest, path:[dest], before:{pos:P.pos, score:P.score}, route:0, dash:hz.kind, kind:'q', tile:'q', cat, sc:false};
   logp(g, `${P.name} dashes at the ${HAZ[hz.kind].n.toLowerCase()}`);
   pickQuestion(g, 3, cat);
 }
@@ -925,11 +921,10 @@ function roundEvents(g){
 }
 function doRoll(g, opt = {}){
   const u = cur(g), P = g.players[u];
-  const before = {pos:P.pos, score:P.score, pw:P.pw};
-  const dice = opt.fixed ? [opt.fixed] : opt.wings ? [d6(), d6()] : [d6()];
-  const bonus = opt.grow ? 2 : 0;
-  const total = Math.max(1, dice.reduce((a, b) => a + b, 0) + bonus - (g.mod && g.mod.kind === 'blizzard' ? 2 : 0));
-  const from = P.pos; if (opt.ignore) g.ign = 1; const w = walkFwd(g, from, total, opt.route || 0); delete g.ign;
+  const before = {pos:P.pos, score:P.score};
+  const dice = [d6()], bonus = 0;
+  const total = Math.max(1, dice[0] - (g.mod && g.mod.kind === 'blizzard' ? 2 : 0));
+  const from = P.pos; const w = walkFwd(g, from, total, opt.route || 0);
   let path = w.path, to = w.to, hit = null;
   for (let i = 0; i < path.length; i++) { const tr = g.traps && g.traps[path[i]]; if (tr && tr.by !== u) { hit = path[i]; path = path.slice(0, i + 1); to = hit; break; } }
   g.p = {rollId:rid(), dice, bonus, from, to, path, before, route:opt.route || 0};
@@ -938,16 +933,17 @@ function doRoll(g, opt = {}){
   P.pos = to;
   const T = board(g).tiles;
   if (opt.route && T[from].fork) logp(g, `${P.name} took the ${board(g).scs[T[from].fork - 1].name}`);
-  logp(g, `${P.name} rolled ${total}${bonus ? ' (with +2)' : ''}${w.path.length < total && hit == null && to !== g.settings.len - 1 && T[to].fork ? ' and stopped at a crossroads' : ''}`);
+  logp(g, `${P.name} rolled ${total}${w.path.length < total && hit == null && to !== g.settings.len - 1 && T[to].fork ? ' and stopped at a crossroads' : ''}`);
   land(g);
 }
 function springTrap(g){
-  const u = cur(g), P = g.players[u], sq = g.p.trapSq, tr = g.traps[sq], O = g.players[tr.by];
+  const u = cur(g), P = g.players[u], sq = g.p.trapSq, tr = g.traps[sq], O = g.players[tr.by], type = trapId(tr.type), c = CH[type];
   delete g.traps[sq];
-  g.p.kind = 'trap'; g.p.trap = {type:tr.type, by:tr.by, sq}; O.score += 1;
-  if (tr.type === 'snare') { P.skip = (P.skip || 0) + 1; logp(g, `${P.name} ran into ${O.name}'s snare net and will miss a turn`); }
-  else if (tr.type === 'bog') { const w = walkBack(g, sq, 3); P.pos = w.to; g.p.back = w.path; logp(g, `${P.name} fell into ${O.name}'s mud bog: back 3 squares`); }
-  else { const st = Math.min(2, P.score); P.score -= st; O.score += st; g.p.stolen = st; logp(g, `${P.name} met ${O.name}'s goblin thief and lost ${st} points`); }
+  g.p.kind = 'trap'; g.p.trap = {type, by:tr.by, sq}; O.score += 1;
+  if (c.skip) { P.skip = (P.skip || 0) + c.skip; P.held = type; }
+  if (c.back) { const w = walkBack(g, sq, c.back); P.pos = w.to; g.p.back = w.path; }
+  if (c.steal) { const st = Math.min(c.steal, P.score); P.score -= st; O.score += st; g.p.stolen = st; }
+  logp(g, `${P.name} walked into ${O.name}'s trap: ${c.pn}`);
   g.phase = 'result';
 }
 /* free squares on the main road ahead of the player (never the castle gate) */
@@ -960,13 +956,13 @@ function canTrap(g){
   const u = cur(g), P = g.players[u];
   return !P.done && (P.traps || 0) > 0 && aheadSquares(g).length > 0;
 }
-function layTrap(g, type, d){
-  if (!TRAPS[type] || !canTrap(g)) return false;
+function layTrap(g, d){
+  if (!canTrap(g)) return false;
   const tg = aheadSquares(g).find(x => x.d === d); if (!tg) return false;
-  const u = cur(g), P = g.players[u]; g.traps = g.traps || {};
+  const u = cur(g), P = g.players[u], type = P.char; g.traps = g.traps || {};
   g.traps[tg.sq] = {by:u, type}; P.traps--;
-  g.fx = {id:rid(), k:'trapset', u, sq:tg.sq};
-  logp(g, `${P.name} laid a trap on the road`);
+  g.fx = {id:rid(), k:'trapset', u, type, sq:tg.sq};
+  logp(g, `${P.name} laid a trap: ${CH[type].pn}`);
 }
 function land(g){
   const u = cur(g), P = g.players[u], len = g.settings.len, t = board(g).tiles[g.p.to];
@@ -986,14 +982,14 @@ function pickQuestion(g, d, cat){
   const seen = seenQs(), fresh = pool.filter(q => !seen.has(q.id));
   const pick = fresh.length ? fresh : pool, q = pick[rnd(pick.length)];
   g.used.push(q.id); markSeen(q.id);
-  Object.assign(g.p, {d, cat, qid:q.id, ord:shuffle([0,1,2,3]), out:[], ans:null, ok:null, qAt:Date.now(), bless:false});
+  Object.assign(g.p, {d, cat, qid:q.id, ord:shuffle([0,1,2,3]), out:[], ans:null, ok:null, qAt:Date.now()});
   g.phase = 'question';
 }
 function answer(g, i){
   const u = cur(g), P = g.players[u], len = g.settings.len, p = g.p;
   p.ans = i; p.ok = i === 0;
   if (p.ok) {
-    const pts = DIFF[p.d].pts * (p.bless ? 2 : 1);
+    const pts = DIFF[p.d].pts;
     P.score += pts; p.pts = pts; P.right++;
     if (p.dash) { P.pos = p.to; }
     if (p.tile === 'portal') { const w = walkFwd(g, P.pos, 3, 0, true); p.portalPath = w.path; P.pos = w.to; p.portal = true; }
@@ -1016,13 +1012,11 @@ function arrive(g, u){
 }
 function endTurn(g){
   const n = g.order.length;
-  if (g.extra && !g.players[cur(g)].done) { g.extra = false; g.phase = 'roll'; g.p = null; logp(g, `${nm(g, cur(g))} rallies for another turn`); return; }
-  g.extra = false;
   if (!g.order.some(u => !g.players[u].done)) return finish(g);
   let i = g.turn, wrapped = false;
   const adv = () => { i++; if (i >= n) { i = 0; wrapped = true; } };
   adv();
-  while (g.players[g.order[i]].done || g.players[g.order[i]].skip > 0) { const Q = g.players[g.order[i]]; if (!Q.done) { Q.skip--; logp(g, `${Q.name} is tangled in a net and misses a turn`); } adv(); }
+  while (g.players[g.order[i]].done || g.players[g.order[i]].skip > 0) { const Q = g.players[g.order[i]]; if (!Q.done) { Q.skip--; if (!Q.skip) delete Q.held; logp(g, `${Q.name} misses a turn`); } adv(); }
   if (g.final && wrapped) return finish(g);
   if (wrapped) { g.round++; if (!g.final) roundEvents(g); }
   g.turn = i; g.phase = 'roll'; g.p = null;
@@ -1039,7 +1033,6 @@ async function act(fn){
   try { await store().set(gpath(), g); } catch {}
   S.busy = false;
 }
-function usePower(g){ const P = g.players[cur(g)]; if (P.pw <= 0) return false; P.pw--; logp(g, `${P.name} used ${CH[P.char].pn}`); g.fx = {id:rid(), k:'power', u:cur(g), pw:CH[P.char].pw}; return true; }
 
 /* ================= game view ================= */
 function viewGame(){
@@ -1052,7 +1045,7 @@ function viewGame(){
   S.disp = {}; S.lastRoll = g.p?.rollId || null; S.anim = 0;
   $('#menu').onclick = showMenu;
   $('#snd').onclick = () => { if (RQsoundTap()) { $('#snd').innerHTML = ic(RQAudio.musicOn() ? 'note' : 'mute', 22); return; } const on = RQAudio.toggleMusic(); RQAudio.toggleSfx() !== on && RQAudio.toggleSfx(); $('#snd').innerHTML = ic(on ? 'note' : 'mute', 22); toast(on ? 'Music and sounds on' : 'Music and sounds off'); };
-  const tileInfo = i => { const tl = bd.tiles[i], sp = SPECIAL[tl.t]; const tp = S.g.traps && S.g.traps[i]; if (tp) return toast(`A trap laid by ${nm(S.g, tp.by)} waits here. Nobody knows what it does!`); if (tl.fork) return toast(`Crossroads: everyone stops here and may take the ${bd.scs[tl.fork - 1].name}`); if (tl.sc >= 0) return toast(`${bd.scs[tl.sc].name}: ${CATS[tl.cat].n}, Hard questions only`); toast(tl.t === 'q' ? `Square ${Math.round(tl.prog)}: ${CATS[tl.cat].n} question` : tl.t === 'portal' ? `Square ${i}: Portal (${CATS[tl.cat].n}). ${sp.d}` : `${sp.n}: ${sp.d}`); };
+  const tileInfo = i => { const tl = bd.tiles[i], sp = SPECIAL[tl.t]; const tp = S.g.traps && S.g.traps[i]; if (tp) return toast(`A trap laid by ${nm(S.g, tp.by)} waits here: ${CH[trapId(tp.type)].pn}!`); if (tl.fork) return toast(`Crossroads: everyone stops here and may take the ${bd.scs[tl.fork - 1].name}`); if (tl.sc >= 0) return toast(`${bd.scs[tl.sc].name}: ${CATS[tl.cat].n}, Hard questions only`); toast(tl.t === 'q' ? `Square ${Math.round(tl.prog)}: ${CATS[tl.cat].n} question` : tl.t === 'portal' ? `Square ${i}: Portal (${CATS[tl.cat].n}). ${sp.d}` : `${sp.n}: ${sp.d}`); };
   if (use3D) {
     try { W3.world = world3D($('#mapbox'), bd, {onTileTap:tileInfo, onDragon:() => window.RQAudio && RQAudio.play('dragon')}); }
     catch (e) { console.warn(e); $('#mapbox').innerHTML = mapSVG(bd, {tokens:true}); $('#mapbox').style.overflow = ''; }
@@ -1072,15 +1065,23 @@ function updateGame(prev, first){
   renderChips(g); renderTokens(g, first); renderPanel(g); renderSheet(g);
 }
 function renderChips(g){
-  $('#chips').innerHTML = g.order.map(u => { const P = g.players[u]; return `<div class="chip ${u === cur(g) ? 'cur' : ''}" ${awayNow(g, u) ? 'style="opacity:.5"' : ''}>${avatar(P.char, 34)}<div><div class="n">${esc(P.name)}${!g.hot && u === S.uid ? ' (you)' : ''}</div><div class="s">${P.done ? 'at castle' : `sq ${Math.round(progOf(g, u))}/${g.settings.len - 1}`} · ${'●'.repeat(P.pw)}${'○'.repeat(Math.max(0, CHARGES - P.pw))} · ${ic('trap', 12)} ${P.traps || 0}</div></div><div class="sc">${P.score}</div></div>`; }).join('');
+  $('#chips').innerHTML = g.order.map(u => { const P = g.players[u]; return `<div class="chip ${u === cur(g) ? 'cur' : ''}" ${awayNow(g, u) ? 'style="opacity:.5"' : ''}>${avatar(P.char, 34)}<div><div class="n">${esc(P.name)}${!g.hot && u === S.uid ? ' (you)' : ''}</div><div class="s">${P.done ? 'at castle' : `sq ${Math.round(progOf(g, u))}/${g.settings.len - 1}`} · ${ic('trap', 12)} ${'●'.repeat(P.traps || 0)}${'○'.repeat(Math.max(0, MAX_TRAPS - (P.traps || 0)))}</div></div><div class="sc">${P.score}</div></div>`; }).join('');
   $('#chips .cur')?.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+}
+/* a sprung trap on this phone: hit = the effect has started, moved = the hero was thrown, done = the card may open */
+function trapPending(g, first){
+  if (!g.p || g.p.kind !== 'trap' || g.phase !== 'result') return null;
+  if (!S.trap || S.trap.id !== g.p.rollId) S.trap = {id:g.p.rollId, hit:!!first, moved:!!first, done:!!first};
+  return S.trap;
 }
 function renderTokens(g, first){
   if (W3.world) {
     if (Date.now() < S.anim && !first) { setTimeout(() => renderTokens(S.g), S.anim - Date.now() + 20); return; }
-    W3.world.setPlayers(g.order.map(u => ({uid:u, char:g.players[u].char, pos:g.players[u].pos, path:u === cur(g) && g.p && g.players[u].pos === g.p.to ? g.p.path : null})), cur(g), {instant:first});
+    const tp = trapPending(g, first), cu = cur(g), wait = tp && !tp.moved && g.p.back;
+    W3.world.setPlayers(g.order.map(u => { const P = g.players[u]; return {uid:u, char:P.char, pos:u === cu && wait ? g.p.to : P.pos, path:u !== cu || !g.p ? null : wait || P.pos === g.p.to ? g.p.path : tp && g.p.back ? (CH[trapId(g.p.trap.type)].fly ? [P.pos] : g.p.back) : null}; }), cu, {instant:first});
+    try { const held = {}; g.order.forEach(u => { const P = g.players[u]; if (P.held && P.skip > 0 && !(u === cu && tp && !tp.hit)) held[u] = P.held; }); W3.world.setHeld(held); } catch (e) { console.warn(e); }
     try { const w = W3.world; w.setHazards((g.haz || []).map(h => ({id:h.id, kind:h.kind, sqs:h.sqs, before:h.before})), first); w.setGifts(Object.keys(g.gifts || {}).map(Number), first); w.blizzard(!!g.mod); } catch (e) { console.warn(e); }
-    try { W3.world.setTraps(Object.entries(g.traps || {}).map(([sq, t]) => ({sq:+sq, col:CH[g.players[t.by].char].col}))); } catch (e) {}
+    try { const L = Object.entries(g.traps || {}).map(([sq, t]) => ({sq:+sq, type:trapId(t.type), col:CH[g.players[t.by].char].col})); if (tp && !tp.hit) L.push({sq:g.p.trap.sq, type:trapId(g.p.trap.type)}); W3.world.setTraps(L, first); } catch (e) {}
     reactions(g, first);
     return;
   }
@@ -1143,7 +1144,12 @@ function reactions(g, first){
       if (p.kind === 'blocked') snd('blocked');
       else if (p.kind === 'treasure') { snd('treasure'); fx('treasure', u); }
       else if (p.kind === 'storm') { snd('storm'); fx('storm', u); }
-      else if (p.kind === 'trap') { snd('trap'); fx('trap', u, {type:p.trap.type, by:p.trap.by}); }
+      else if (p.kind === 'trap') {
+        const st = trapPending(g), ty = trapId(p.trap.type), up = k => { if (st[k]) return; st[k] = true; if (S.screen === 'game' && S.g && S.g.p && S.g.p.rollId === id) { renderTokens(S.g); if (k === 'done') renderSheet(S.g); } };
+        const hit = () => { snd('trap'); snd('ts_' + ty); up('hit'); };
+        if (!w) { hit(); up('moved'); up('done'); }
+        else { fx('trap', u, {type:ty, by:p.trap.by, lost:p.stolen || 0, hit, knock:() => up('moved'), done:() => up('done')}); setTimeout(() => { up('hit'); up('moved'); up('done'); }, 9000); } // never keep the game waiting
+      }
       else if (p.kind === 'fortune') { const good = [0, 2, 4, 5, 6].includes(p.card); snd('fortune'); fx('fortune', u, {good}); }
     });
   }
@@ -1153,15 +1159,10 @@ function reactions(g, first){
   if (p && p.rollId && p.detour) once('det' + p.rollId, first, () => { snd('det_' + p.detour); fx('detour', u, {kind:p.detour}); });
   if (g.fx) once('fx' + g.fx.id, first, () => {
     const k = g.fx.k;
-    if (k === 'power') { snd('p_' + (g.fx.pw || 'x')); snd('power'); fx('power', g.fx.u, {color:CH[g.players[g.fx.u].char].col, name:CH[g.players[g.fx.u].char].pn}); }
-    else if (k === 'hex') { snd('hex'); fx('hex', g.fx.u, {to:g.fx.v}); }
-    else if (k === 'trapset') { snd('trapset'); fx('trapset', g.fx.u, {sq:g.fx.sq, color:CH[g.players[g.fx.u].char].col}); }
-    else if (k === 'freeze') { snd('hex'); fx('freeze', g.fx.u, {to:g.fx.v}); }
-    else if (k === 'swap') { snd('portal'); fx('swap', g.fx.u, {to:g.fx.v}); }
-    else if (k === 'steal') { snd('steal'); fx('steal', g.fx.u, {to:g.fx.v}); }
+    if (k === 'trapset') { const ty = trapId(g.fx.type); snd('trapset'); setTimeout(() => snd('tl_' + ty), w ? 850 : 200); fx('trapset', g.fx.u, {sq:g.fx.sq, type:ty}); }
   });
   // sounds that do not need the 3D world
-  if (g.phase === 'roll' && !g.hot && u === S.uid) once('turn' + g.round + ':' + g.turn + ':' + (g.extra ? 1 : 0) + ':' + (g.p ? 1 : 0), first, () => snd('yourTurn'));
+  if (g.phase === 'roll' && !g.hot && u === S.uid) once('turn' + g.round + ':' + g.turn + ':' + (g.p ? 1 : 0), first, () => snd('yourTurn'));
 }
 function followToken(g, instant){
   if (W3.world) return;
@@ -1174,22 +1175,6 @@ function followToken(g, instant){
 const dieFace = n => { const P = {1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]}[n] || []; return Array.from({length:9}, (_, i) => `<i style="${P.includes(i + 1) ? '' : 'visibility:hidden'}"></i>`).join(''); };
 const diceHTML = (dice, rolling) => dice.map(d => `<div class="die ${rolling ? 'roll' : ''}">${dieFace(rolling ? d6() : d)}</div>`).join('');
 
-function powerAvail(g, where){
-  const u = cur(g), P = g.players[u]; if (!P || P.pw <= 0 || !mine(g)) return null;
-  const c = CH[P.char], p = g.p;
-  const ok = {
-    roll: PRE_ROLL.includes(c.pw) && g.phase === 'roll' && !(c.pw === 'extra' && g.extra) && !(c.pw === 'steal' && !stealTarget(g)) && !(['hex', 'freeze', 'swap'].includes(c.pw) && !rivalTargets(g, c.pw).length),
-    choose: g.phase === 'choose' && (c.pw === 'reroll' || (c.pw === 'tune' && p.cat)),
-    question: g.phase === 'question' && ((c.pw === 'fifty' && p.out.length === 0) || (c.pw === 'bless' && !p.bless)),
-    result: g.phase === 'result' && ((p.kind === 'q' && !p.ok && (c.pw === 'shield' || (c.pw === 'prayer' && !p.prayed))) || (p.kind !== 'q' && p.kind !== 'trap' && c.pw === 'reroll'))
-  }[where];
-  return ok ? c : null;
-}
-const stealTarget = g => { const u = cur(g); let best = null; g.order.forEach(v => { if (v !== u && g.players[v].score > 0 && (!best || g.players[v].score > g.players[best].score)) best = v; }); return best; };
-const hexTargets = g => g.order.filter(v => v !== cur(g) && !g.players[v].done && g.players[v].pos > 0);
-const inZone = (g, pos) => (g.haz || []).some(h => h.sqs.includes(pos));
-const rivalTargets = (g, pw) => pw === 'hex' ? hexTargets(g) : pw === 'freeze' ? g.order.filter(v => v !== cur(g) && !g.players[v].done) : g.order.filter(v => v !== cur(g) && !g.players[v].done && g.players[v].pos !== g.players[cur(g)].pos && !inZone(g, g.players[v].pos));
-const powerBtn = (c, id, pressed) => `<button class="powerbtn" id="${id}" aria-pressed="${!!pressed}">${avatar(c.id, 32)}<span><b>${esc(c.pn)}</b> <em class="once">1×</em> · ${esc(c.pd)}</span></button>`;
 
 function renderPanel(g){
   if (W3.world && !S.ui.trap) W3.world.previewTrap(null);
@@ -1199,7 +1184,6 @@ function renderPanel(g){
   const who = g.hot ? `${esc(P.name)}'s turn` : my ? 'Your turn' : `${esc(P.name)}'s turn`;
   const sub = `${esc(CH[P.char].name)} · round ${g.round}${g.final ? ' · final round' : ''}`;
   if (g.phase === 'roll') {
-    const c = powerAvail(g, 'roll'), armed = S.ui.armed;
     const fk = board(g).tiles[P.pos].fork, bz = my && !P.done ? barrierOf(g, P.pos) : null, blocked = bz && !(fk && (S.ui.route || 0) === 1);
     html = `<div class="row">${avatar(P.char, 44)}<div class="turnline">${who}<small>${sub}</small></div>${my && !blocked ? `<button class="btn" id="roll" style="flex:none">Roll</button>` : ''}</div>`;
     if (blocked) {
@@ -1207,23 +1191,18 @@ function renderPanel(g){
       html += `<div class="haz"><div class="hzt">${ic('warn', 20)}<b>${esc(H.n)} blocks the road ahead!</b></div>
         <button class="hzb" data-a="wait"><b>Wait here</b><span>End your turn and hope it clears soon (${left} ${left === 1 ? 'round' : 'rounds'} left).</span></button>
         <button class="hzb" data-a="det"><b>${esc(H.det.n)}</b><span>${esc(H.det.d)}</span></button>
-        ${P.pw > 0 && CH[P.char].pw === 'trail' ? `<button class="hzb" data-a="trail" style="border-style:dashed"><b>${esc(CH[P.char].pn)}</b><span>${esc(CH[P.char].pd)}</span></button>` : ''}
         <button class="hzb" data-a="dash"><b>${esc(H.dash.n)}</b><span>Answer a Hard question: +3 points and you cross. Wrong: lose 1 point and stay.</span></button></div>`;
     }
     if (my && fk && !P.done) {
       const sc = board(g).scs[fk - 1], rt = S.ui.route || 0;
       html += `<div style="margin-top:8px"><div class="small" style="font-weight:800;margin-bottom:4px">Crossroads! Which way?</div><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))" id="routes"><button data-r="0" aria-pressed="${rt === 0}"><b>Main road</b><span>any difficulty</span></button><button data-r="1" aria-pressed="${rt === 1}"><b>${esc(sc.name)}</b><span>saves ${sc.save} squares · Hard only</span></button></div></div>`;
     } else if (!my && fk && !P.done) html += `<p class="small mut" style="margin:6px 0 0">${esc(P.name)} stands at a crossroads.</p>`;
-    if (my && c && !blocked) {
-      html += `<div style="margin-top:8px">${powerBtn(c, 'pw', armed === c.pw)}</div>`;
-      if (armed === 'clock') html += `<div class="pick6">${[1,2,3,4,5,6].map(n => `<button data-n="${n}">${n}</button>`).join('')}</div>`;
-      if (['hex', 'freeze', 'swap'].includes(armed)) html += `<div class="rivals">${rivalTargets(g, armed).map(v => `<button data-v="${v}">${esc(g.players[v].name)}</button>`).join('')}</div>`;
-    }
     if (my && canTrap(g) && !blocked) {
-      html += `<div style="margin-top:8px"><button class="powerbtn" id="tset" aria-pressed="${!!S.ui.trap}"><span style="display:grid;place-items:center;width:32px">${ic('trap', 26)}</span><span><b>Lay a trap ahead</b> · ${P.traps} left for the whole game · hidden from rivals</span></button></div>`;
+      const c = CH[P.char];
+      html += `<div style="margin-top:8px"><button class="powerbtn" id="tset" aria-pressed="${!!S.ui.trap}"><span style="display:grid;place-items:center;width:32px;flex:none;color:${c.col}">${ic(c.icon, 28)}</span><span><b>${esc(c.pn)}</b> <em class="once">${P.traps}×</em> · <span>${esc(c.pd)}</span></span></button></div>`;
       if (S.ui.trap) { const aq = aheadSquares(g), cd = aq.find(x => x.d === S.ui.td) || aq[Math.min(2, aq.length - 1)]; S.ui.td = cd.d; const bd = board(g);
         html += `<div class="tdist"><button id="tless" aria-label="Closer" ${cd === aq[0] ? 'disabled' : ''}>−</button><div><b>${cd.d} ${cd.d === 1 ? 'square' : 'squares'} ahead</b><small>square ${Math.round(bd.tiles[cd.sq].prog)}</small></div><button id="tmore" aria-label="Further" ${cd === aq[aq.length - 1] ? 'disabled' : ''}>+</button></div>`; if (W3.world) W3.world.previewTrap(cd.sq); }
-      if (S.ui.trap) html += `<div class="traps">${Object.entries(TRAPS).map(([k, t]) => `<button data-t="${k}" style="--tc:${t.c}"><i>${ic(t.ic, 26)}</i><b>${esc(t.n)}</b><span>${esc(t.d)}</span></button>`).join('')}</div>`;
+      if (S.ui.trap) html += `<div class="traps"><button id="tlay" style="--tc:${c.col}"><i>${ic('trap', 26)}</i><b>Lay the trap here</b><span>Your special power: ${P.traps} left for the whole game</span></button></div>`;
     }
     if (!my) html += staleHTML(g);
   } else {
@@ -1236,31 +1215,16 @@ function renderPanel(g){
   }
   html += `<div class="log">${esc((g.log || [])[0] || '')}</div>`;
   $('#panel').innerHTML = (blockedNow ? '' : evStrip(g)) + html;
-  document.querySelectorAll('.hzb').forEach(b => b.onclick = () => { const a = b.dataset.a; S.ui = {}; if (a === 'wait') act(g => { logp(g, `${g.players[cur(g)].name} waits for the road to clear`); endTurn(g); }); else if (a === 'det') act(g => doDetour(g)); else if (a === 'trail') act(g => { if (!usePower(g)) return false; doRoll(g, {ignore:true}); }); else act(g => doDash(g)); });
+  document.querySelectorAll('.hzb').forEach(b => b.onclick = () => { const a = b.dataset.a; S.ui = {}; if (a === 'wait') act(g => { logp(g, `${g.players[cur(g)].name} waits for the road to clear`); endTurn(g); }); else if (a === 'det') act(g => doDetour(g)); else act(g => doDash(g)); });
   $('#roll') && ($('#roll').onclick = () => {
-    const a = S.ui.armed; if (a === 'clock' || a === 'hex' || a === 'freeze' || a === 'swap') { toast(a === 'clock' ? 'Pick a number first' : 'Pick a rival first'); return; }
     const route = S.ui.route || 0; S.ui = {};
-    act(g => { const opt = {route}; if (a === 'grow' || a === 'wings' || a === 'trail') { if (!usePower(g)) return false; opt[a === 'trail' ? 'ignore' : a] = true; } doRoll(g, opt); });
+    act(g => { if (g.phase !== 'roll') return false; doRoll(g, {route}); });
   });
   $('#tset') && ($('#tset').onclick = () => { S.ui.trap = !S.ui.trap; if (!S.ui.trap && W3.world) W3.world.previewTrap(null); renderPanel(S.g); });
   const stepT = dd => { const aq = aheadSquares(S.g), k = aq.findIndex(x => x.d === S.ui.td); S.ui.td = aq[Math.max(0, Math.min(aq.length - 1, k + dd))].d; renderPanel(S.g); };
   $('#tless') && ($('#tless').onclick = () => stepT(-1)); $('#tmore') && ($('#tmore').onclick = () => stepT(1));
-  document.querySelectorAll('.traps button').forEach(b => b.onclick = () => { const t = b.dataset.t, d = S.ui.td; S.ui.trap = false; if (W3.world) W3.world.previewTrap(null); act(g => layTrap(g, t, d)); });
+  $('#tlay') && ($('#tlay').onclick = () => { const d = S.ui.td; S.ui.trap = false; if (W3.world) W3.world.previewTrap(null); act(g => layTrap(g, d)); });
   document.querySelectorAll('#routes button').forEach(b => b.onclick = () => { S.ui.route = +b.dataset.r; renderPanel(S.g); });
-  $('#pw') && ($('#pw').onclick = () => {
-    const c = CH[P.char];
-    if (c.pw === 'steal') { act(g => { const v = stealTarget(g); if (!v || !usePower(g)) return false; g.players[v].score--; g.players[cur(g)].score++; g.fx = {id:rid(), k:'steal', u:cur(g), v}; logp(g, `${g.players[cur(g)].name} picked 1 point from ${g.players[v].name}'s pocket`); }); return; }
-    if (c.pw === 'extra') { act(g => { if (!usePower(g)) return false; g.extra = true; }); return; }
-    if (c.pw === 'gift') { act(g => { if (!usePower(g)) return false; const Q = g.players[cur(g)]; Q.score += 2; logp(g, `${Q.name} opened the gift bag: +2 points`); }); return; }
-    S.ui.armed = S.ui.armed === c.pw ? null : c.pw; renderPanel(S.g);
-  });
-  document.querySelectorAll('.pick6 button').forEach(b => b.onclick = () => { const n = +b.dataset.n, route = S.ui.route || 0; S.ui = {}; act(g => { if (!usePower(g)) return false; doRoll(g, {fixed:n, route}); }); });
-  document.querySelectorAll('.rivals button').forEach(b => b.onclick = () => { const v = b.dataset.v, pw = CH[P.char].pw; S.ui = {}; act(g => {
-    if (!usePower(g)) return false; const R = g.players[v], Q = g.players[cur(g)];
-    if (pw === 'freeze') { R.skip = (R.skip || 0) + 1; g.fx = {id:rid(), k:'freeze', u:cur(g), v}; logp(g, `${Q.name} froze ${R.name}: one turn missed`); }
-    else if (pw === 'swap') { const a = Q.pos; Q.pos = R.pos; R.pos = a; g.fx = {id:rid(), k:'swap', u:cur(g), v}; logp(g, `${Q.name} swapped places with ${R.name}`); }
-    else { R.pos = walkBack(g, R.pos, 2).to; g.fx = {id:rid(), k:'hex', u:cur(g), v}; logp(g, `${Q.name} hexed ${R.name}: back 2 squares`); }
-  }); });
   bindSkip();
 }
 function evStrip(g){
@@ -1285,12 +1249,12 @@ function staleHTML(g){
     + (idle > (away ? 30000 : 90000) ? `<button class="btn alt sm skipb" style="margin-top:8px;width:100%">Skip ${N}'s turn (not responding)</button>` : '');
 }
 function bindSkip(){
-  document.querySelectorAll('.skipb').forEach(b => { const rev = S.g.rev; b.onclick = () => act(g => { if (g.rev !== rev) return false; const P = g.players[cur(g)]; if (g.p && (g.phase === 'choose' || g.phase === 'question')) P.pos = g.p.from; logp(g, `${P.name}'s turn was skipped`); g.extra = false; endTurn(g); }); });
+  document.querySelectorAll('.skipb').forEach(b => { const rev = S.g.rev; b.onclick = () => act(g => { if (g.rev !== rev) return false; const P = g.players[cur(g)]; if (g.p && (g.phase === 'choose' || g.phase === 'question')) P.pos = g.p.from; logp(g, `${P.name}'s turn was skipped`); endTurn(g); }); });
 }
 
 function renderSheet(g){
   const box = $('#sheet');
-  const show = g.phase !== 'roll' && g.p && Date.now() >= S.anim;
+  const tp = trapPending(g), show = g.phase !== 'roll' && g.p && Date.now() >= S.anim && (!tp || tp.done);
   if (W3.world) W3.world.shift = !!show;
   if (!show) { box.innerHTML = ''; S.sheetKey = null; return; }
   const key = [g.rev, S.ui.cat || '', S.uiKey || 0].join('|');
@@ -1314,17 +1278,15 @@ function renderSheet(g){
       const hardOnly = !!p.sc;
       if (hardOnly) h += `<p class="small" style="margin:0;font-weight:700;color:var(--gold)">Shortcut square: only Hard questions here.</p>`;
       h += `<div><label>${cat ? 'Choose your difficulty' : 'Pick a realm, then a difficulty'}</label><div class="diffs">${[1,2,3].map(d => `<button class="diff d${d}" data-d="${d}" ${cat && (!hardOnly || d === 3) ? '' : 'disabled style="opacity:.3"'}><span>${DIFF[d].n}</span><b>+${DIFF[d].pts}</b><span>point${d > 1 ? 's' : ''}</span></button>`).join('')}</div></div>`;
-      const c = powerAvail(g, 'choose'); if (c) h += powerBtn(c, 'spw');
     } else h += `<p class="watch">${esc(P.name)} is choosing a difficulty…</p>`;
   }
   else if (g.phase === 'question') {
     const q = qOf(p.qid);
-    h += `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${catPill(p.cat)}<span class="pill" style="background:${['','#2f8f5b','#c27a1c','#b8324a'][p.d]};padding-left:12px">${DIFF[p.d].n} · +${DIFF[p.d].pts * (p.bless ? 2 : 1)}</span></div>
+    h += `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${catPill(p.cat)}<span class="pill" style="background:${['','#2f8f5b','#c27a1c','#b8324a'][p.d]};padding-left:12px">${DIFF[p.d].n} · +${DIFF[p.d].pts}</span></div>
       <div class="bar"><i id="tbar" style="width:100%"></i></div>
       <div class="qtext">${esc(q?.q || 'Loading question…')}</div>
       <div class="opts">${p.ord.map((oi, k) => `<button class="opt ${p.out.includes(oi) ? 'out' : ''}" data-o="${oi}" ${!my || p.out.includes(oi) ? 'disabled' : ''}><span class="k">${'ABCD'[k]}</span><span>${esc(q?.a[oi] || '')}</span></button>`).join('')}</div>`;
-    if (my) { const c = powerAvail(g, 'question'); if (c) h += powerBtn(c, 'spw'); }
-    else h += `<p class="watch">${esc(P.name)} is answering. Play along in your head!</p>`;
+    if (!my) h += `<p class="watch">${esc(P.name)} is answering. Play along in your head!</p>`;
   }
   else if (g.phase === 'result') {
     if (p.kind === 'q') {
@@ -1336,18 +1298,17 @@ function renderSheet(g){
       if (p.dash && p.ok) h += `<p style="margin:0;text-align:center;font-weight:700">${esc(P.name)} makes it across the ${esc(HAZ[p.dash].n.toLowerCase())}!</p>`;
       if (p.ok && p.portal) h += `<p style="margin:0;text-align:center;font-weight:700">The portal warps ${esc(P.name)} 3 squares ahead!</p>`;
       if (p.arrive) h += `<div class="event"><div class="ic" style="background:#e9a826">${ic('crown', 40)}</div><div><b style="font-size:18px">${esc(P.name)} reached the castle!</b><br>${['','First','Second','Third'][p.arrive.place] || 'Also'} to arrive${p.arrive.bonus ? `: +${p.arrive.bonus} bonus points` : ''}.${p.arrive.place === 1 ? ' Everyone else gets one final turn.' : ''}</div></div>`;
-      if (!p.ok) h += p.shield ? `<p style="margin:0;text-align:center;font-weight:700">Stone Wall! ${esc(P.name)} holds the square.</p>` : `<p style="margin:0;text-align:center" class="mut">${esc(P.name)} goes back to square ${Math.round(board(g).tiles[p.from].prog)}.</p>`;
+      if (!p.ok) h += `<p style="margin:0;text-align:center" class="mut">${esc(P.name)} goes back to square ${Math.round(board(g).tiles[p.from].prog)}.</p>`;
     } else {
       const ev = p.kind === 'treasure' ? ['treasure', SPECIAL.treasure.c, 'Treasure!', 'A chest full of gold: +1 point.']
         : p.kind === 'storm' ? ['storm', SPECIAL.storm.c, 'Storm!', `A howling storm blows ${esc(P.name)} back 2 squares.`]
         : p.kind === 'blocked' ? ['warn', '#c4651f', 'Road blocked', `${esc(P.name)} cannot get past the barrier and stays put.`]
-        : p.kind === 'trap' ? [TRAPS[p.trap.type].ic, TRAPS[p.trap.type].c, 'Trap sprung!', trapText(g, p)]
+        : p.kind === 'trap' ? [CH[trapId(p.trap.type)].icon, CH[trapId(p.trap.type)].col, `<span>${esc(CH[trapId(p.trap.type)].pn)}</span>`, trapText(g, p)]
         : ['fortune', SPECIAL.fortune.c, 'Fortune card', esc(CARDS[p.card].t)];
       h += `<div class="event"><div class="ic" style="background:${ev[1]}">${ic(ev[0], 40)}</div><div><b style="font-size:20px;font-family:Cinzel,serif">${ev[2]}</b><br>${ev[3]}</div></div>`;
     }
     if (p.gifts) h += `<p style="margin:0;text-align:center;font-weight:700;color:var(--gold)">${ic('gift', 18)} Gifts on the road: +${p.gifts}</p>`;
     if (my) {
-      const c = powerAvail(g, 'result'); if (c) h += powerBtn(c, 'spw');
       const nxt = nextName(g);
       h += `<button class="btn" id="cont">${g.hot && nxt ? `Pass the phone to ${esc(nxt)}` : 'Continue'}</button>`;
     } else h += `<p class="watch">Waiting for ${esc(P.name)} to continue…</p>`;
@@ -1360,27 +1321,12 @@ function renderSheet(g){
   box.querySelectorAll('.diff').forEach(b => b.onclick = () => { const d = +b.dataset.d, cat = S.g.p.cat || S.ui.cat; if (!cat) return; S.ui.cat = null; act(g => pickQuestion(g, d, cat)); });
   box.querySelectorAll('.opt:not([disabled])').forEach(b => b.onclick = () => { const o = +b.dataset.o; act(g => { if (g.phase !== 'question') return false; answer(g, o); }); });
   $('#cont') && ($('#cont').onclick = () => act(g => { if (g.phase !== 'result') return false; endTurn(g); }));
-  $('#spw') && ($('#spw').onclick = () => {
-    const pw = CH[P.char].pw;
-    act(g => {
-      const p = g.p, P = g.players[cur(g)];
-      if (!usePower(g)) return false;
-      if (pw === 'reroll') { Object.assign(P, {pos:p.before.pos, score:p.before.score, pw:p.before.pw - 1}); g.p = null; doRoll(g); }
-      else if (pw === 'tune') { p.cat = null; }
-      else if (pw === 'fifty') { const wrong = [1,2,3].filter(i => !p.out.includes(i)); p.out.push(...shuffle(wrong).slice(0, 2)); }
-      else if (pw === 'bless') { p.bless = true; }
-      else if (pw === 'shield') { P.pos = p.to; p.shield = true; }
-      else if (pw === 'prayer') { P.pos = p.to; P.wrong--; if (p.ans > 0) p.out.push(p.ans); else { const w = [1,2,3].filter(i => !p.out.includes(i)); if (w.length > 1) p.out.push(w[0]); } p.prayed = true; p.ans = null; p.ok = null; p.qAt = Date.now(); g.phase = 'question'; }
-    });
-  });
   tick();
 }
 const catPill = k => `<span class="pill" style="background:${CATS[k].c}">${ic(k, 22)}${esc(CATS[k].n)}</span>`;
 function trapText(g, p){
-  const V = esc(g.players[cur(g)].name), O = esc(g.players[p.trap.by].name), t = p.trap.type;
-  return t === 'snare' ? `${V} is caught in ${O}'s snare net and will miss the next turn. ${O} gets +1 point.`
-    : t === 'bog' ? `${V} sinks into ${O}'s mud bog and is dragged back 3 squares. ${O} gets +1 point.`
-    : `${V} meets ${O}'s goblin thief and loses ${p.stolen} points. ${O} gets +${1 + p.stolen} points.`;
+  const V = esc(g.players[cur(g)].name), O = esc(g.players[p.trap.by].name), c = CH[trapId(p.trap.type)];
+  return `<span>${V} walked into a trap laid by ${O}.</span> <span>${esc(c.pd)}</span> <b style="color:var(--gold)">${O}: +${1 + (p.stolen || 0)}</b>`;
 }
 function nextName(g){ const t = clone(g); endTurn(t); return t.status === 'finished' || cur(t) === cur(g) ? null : t.players[cur(t)].name; }
 
@@ -1445,12 +1391,11 @@ function showRules(){
   <h3>Your turn</h3><ul><li>${T('Roll the die and move forward.')}</li><li>${T('The colour of your square sets the realm of your question: {cats}.', {cats:CK.map(k => esc(tr(CATS[k].n))).join(', ')})}</li><li>${T('Choose the difficulty: <b>Easy +1</b>, <b>Medium +2</b>, <b>Hard +3</b> points.')}</li><li>${T('Answer before the timer runs out. Wrong or too slow, and you go back to where you started your turn.')}</li></ul>
   <h3>Crossroads and shortcuts</h3><p>${T('Some roads have a shortcut: a reindeer trail through the pines, a candy cave pass or a rope bridge over an icy river. Every hero stops at a crossroads. On your next turn you choose: stay on the main road, or take the shortcut. It saves several squares, but every square on it asks a <b>Hard</b> question only.')}</p>
   <h3>Special squares</h3><ul><li>${T('<b>Treasure:</b> +1 point, no question.')}</li><li>${T('<b>Storm:</b> blown back 2 squares.')}</li><li>${T('<b>Fortune:</b> draw a card of good or bad luck.')}</li><li>${T('<b>Portal:</b> answer right and warp 3 squares ahead.')}</li><li>${T('<b>Tavern:</b> choose any realm for your question.')}</li></ul>
-  <h3>Traps</h3><p>${T('Everyone has <b>2 traps for the whole game</b>, so choose the moment well. Before you roll, you may lay one on the road ahead of you, up to 12 squares away, even beyond the leaders: a <b>snare net</b> (the victim misses a turn), a <b>mud bog</b> (back 3 squares) or a <b>goblin thief</b> (steals 2 points). Rivals see that a trap is there but not which one. Whoever walks over it stops on that square and springs it, and you get +1 point. You are never caught by your own traps.')}</p>
+  <h3>Hero powers: the traps</h3><p>${T('Every hero has <b>one special power: their very own trap</b>, and may use it <b>2 times in the whole game</b>. Before you roll, tap the gold dashed button and lay it on the road ahead of you, up to 12 squares away, even beyond the leaders. Everyone sees where it lies and whose it is, but whoever walks over it has to stop and springs it. You get +1 point, plus the points it steals. You are never caught by your own traps.')}</p>
+  <ul>${CHARS.map(c => `<li><b>${esc(c.name)}</b> (${esc(tr(c.cls))}): <b>${esc(tr(c.pn))}</b>. ${esc(tr(c.pd))}</li>`).join('')}</ul>
   <h3>Magic in the air</h3><p>${T('Keep an eye on the sky: now and then a dragon flies past and breathes fire, and herds of reindeer, bunnies, foxes and unicorns run through the snowy fields.')}</p>
   <h3>World events</h3><p>${T('Every round something may happen: a <b>volcano</b> erupts, a <b>flood</b> swallows the road or an <b>avalanche</b> buries it. Heroes stop in front of the barrier and choose: <b>wait</b> until it clears (3 rounds), take the <b>long way around</b> (lose turns, arrive safely) or <b>dash through</b> by answering a Hard question (+3 points, but a wrong answer costs 1 point). A <b>blizzard</b> makes every roll 2 lower for a round, and when <b>Santa\'s sleigh</b> passes it drops gifts on the road: walk over them for +1 point each.')}</p>
   <h3>Reaching the castle</h3><p>${T('At the gate you answer one final question in any realm. Arrive first for <b>+5</b>, second <b>+3</b>, third <b>+1</b>. When the first hero arrives, everyone else gets one last turn to finish the round.')}</p>
-  <h3>Hero powers</h3><p>${T('Every hero has one special power, ready from the very start and usable once per game, whenever you choose. When you can use it, a gold dashed button appears.')}</p>
-  <ul>${CHARS.map(c => `<li><b>${esc(c.name)}</b> (${esc(tr(c.cls))}): ${esc(tr(c.pn))}. ${esc(tr(c.pd))}</li>`).join('')}</ul>
   <button class="btn" id="rc" style="width:100%;margin-top:16px">Got it</button></div>`;
   document.body.appendChild(m);
   m.onclick = e => { if (e.target === m) m.remove(); };
