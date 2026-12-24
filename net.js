@@ -1,7 +1,7 @@
 /* Phone-to-phone play for the standalone version (not usable inside a claude.ai artifact, which blocks WebRTC).
    The host's phone keeps the game and is the only one that writes it. Guests send their changes to the host,
    which stores them and passes them on. PeerJS's public service only introduces the phones to each other. */
-window.makeP2P = function (Local, {myId, note}) {
+window.makeP2P = function (Local, {myId, note, onClock}) {
   const PRE = 'xmas-quiz-quest-', OPTS = window.__PEER || {};
   const codeOf = p => p.split('/')[1];
   const okPath = (p, code) => typeof p === 'string' && new RegExp('^games/' + code + '(/players/[a-z0-9]{2,40})?$', 'i').test(p);
@@ -23,7 +23,7 @@ window.makeP2P = function (Local, {myId, note}) {
       if (!m || typeof m !== 'object') return;
       c.seen = Date.now();
       if (m.t === 'hello') return send(c, {t:'all', docs:docs()});
-      if (m.t === 'ping') return send(c, {t:'pong'});
+      if (m.t === 'ping') return send(c, {t:'pong', at:m.at, host:Date.now()});
       if (m.t !== 'set' || !okPath(m.p, code)) return;
       const now = Local.read(m.p), v = m.v ?? null, main = m.p === 'games/' + code;
       if (main) {
@@ -70,9 +70,18 @@ window.makeP2P = function (Local, {myId, note}) {
     g.loaded = () => g.docs ? Promise.resolve() : new Promise((res, rej) => g.waiters.push({res, rej}));
     const send = m => { try { if (g.conn && g.conn.open) g.conn.send(m); } catch (e) { console.warn(e); } };
     g.set = (p, v) => new Promise((res, rej) => { const id = myId + '.' + (++g.n), m = {t:'set', id, p, v}; g.wait.set(id, {m, res, rej}); send(m); });
+    // the host's clock, measured like NTP: trust the reply that travelled fastest
+    const ping = () => send({t:'ping', at:Date.now()});
+    const measure = m => {
+      const t = Date.now(), rtt = t - m.at; if (!(rtt >= 0 && rtt < 5000) || !Number.isFinite(m.host)) return;
+      g.times = [...(g.times || []), {rtt, off:m.host + rtt / 2 - t}].slice(-12);
+      const best = g.times.reduce((a, b) => b.rtt < a.rtt ? b : a).off, first = g.off == null; g.off = best;
+      if (first) onClock && onClock();
+    };
     const got = m => {
       if (!m || typeof m !== 'object') return;
       g.seen = Date.now();
+      if (m.t === 'pong') return measure(m);
       if (m.t === 'all') { const old = g.docs || {}; g.docs = m.docs || {}; g.lost = false; note(null); settle(true); new Set([...Object.keys(old), ...Object.keys(g.docs)]).forEach(p => g.subs.forEach(f => f(p))); g.wait.forEach(w => send(w.m)); }
       else if (m.t === 'doc' && g.docs) { if (m.v == null) delete g.docs[m.p]; else g.docs[m.p] = m.v; g.subs.forEach(f => f(m.p)); }
       else if (m.t === 'ack') { const w = g.wait.get(m.id); if (w) { g.wait.delete(m.id); w.res(); } }
@@ -81,7 +90,7 @@ window.makeP2P = function (Local, {myId, note}) {
     const dial = () => {
       if (g.dead || !g.peer || g.peer.destroyed || !g.peer.open) return;
       const c = g.conn = g.peer.connect(PRE + code, {reliable:true}); g.seen = Date.now();
-      c.on('open', () => { g.seen = Date.now(); c.send({t:'hello'}); });
+      c.on('open', () => { g.seen = Date.now(); g.times = []; [0, 150, 300, 500, 800, 1200].forEach(d => setTimeout(ping, d)); c.send({t:'hello'}); });
       c.on('data', m => { if (c === g.conn) got(m); });
       c.on('close', () => { if (c === g.conn) lost(); });
       c.on('error', () => { if (c === g.conn) lost(); });
@@ -97,7 +106,7 @@ window.makeP2P = function (Local, {myId, note}) {
       });
     };
     g.beat = setInterval(() => {
-      if (g.conn && g.conn.open) send({t:'ping'});
+      if (g.conn && g.conn.open) ping();
       if (g.conn && Date.now() - g.seen > 12000) { const c = g.conn; lost(); try { c.close(); } catch {} }
       if (g.conn) return;
       if (!g.peer || g.peer.destroyed || (!g.peer.open && Date.now() - g.peerAt > 10000)) { g.peer && g.peer.destroy(); open(); }
@@ -118,6 +127,7 @@ window.makeP2P = function (Local, {myId, note}) {
 
   return {
     p2p:true,
+    now:() => Date.now() + (G && G.off || 0), // the host's time
     async get(p) {
       const code = codeOf(p);
       if (isHost(code)) return Local.read(p);

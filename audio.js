@@ -118,7 +118,11 @@ function tick(){
   if (!ctx) return;
   const song = SONGS[mood] || SONGS.calm, e = 60 / song.bpm / 2; // one eighth note
   while (nextT < ctx.currentTime + 0.25) {
-    if (epoch && step % 32 === 0) { const pred = (Date.now() - epoch) / 1000 + (nextT - ctx.currentTime), err = pred - step * e; if (Math.abs(err) > 0.04 && Math.abs(err) < 2) nextT -= err; }
+    if (epoch && step % 8 === 0) { // once a bar: stay on the shared clock
+      const err = elapsed() + (nextT - ctx.currentTime) - step * e;
+      if (Math.abs(err) > 0.3) { align(); continue; }
+      if (Math.abs(err) > 0.012) nextT = Math.max(ctx.currentTime + 0.005, nextT - err);
+    }
     const bar = Math.floor(step / 8) % song.bars.length, s = step % 8, [chn, mel] = song.bars[bar], ch = CH[chn];
     // oom-pah bass and chord stabs
     if (s === 0 || s === 4) { voice('triangle', mtof(ch[s === 0 ? 0 : 2] - 12 + 12), nextT, {v:0.2, a:0.01, d:0.4, bus:musicBus, rev:0.15, lp:700}); drum(nextT, s === 0 ? song.drums * 1.2 : song.drums * 0.8); }
@@ -135,17 +139,22 @@ function tick(){
 }
 function startMusic(){
   wanted = true; if (!ctx || timer) return;
-  align(); timer = setInterval(() => { if (ctx.state !== 'running') { nextT = ctx.currentTime + 0.1; return; } tick(); }, 60);
+  align(); timer = setInterval(() => { if (ctx.state !== 'running') { asleep = true; return; } if (asleep) { asleep = false; align(); } tick(); }, 60);
 }
 A.music = on => { wanted = on; if (on) startMusic(); else if (timer) { clearInterval(timer); timer = null; } };
+/* seconds since the shared start, as heard: speakers lag behind the audio clock by a different amount on each phone */
+A.clock = () => Date.now();
+let asleep = false;
+const elapsed = () => (A.clock() - epoch) / 1000 + (ctx.outputLatency || ctx.baseLatency || 0);
+A.resync = () => { if (epoch && timer) align(); };
 function align(){
   if (!ctx) return;
   if (!epoch) { step = 0; nextT = ctx.currentTime + 0.1; return; }
-  const e = 60 / (SONGS[mood] || SONGS.calm).bpm / 2, el = (Date.now() - epoch) / 1000;
-  let n = Math.ceil(el / e); if (n * e - el < 0.03) n++;
+  const e = 60 / (SONGS[mood] || SONGS.calm).bpm / 2, el = elapsed();
+  let n = Math.ceil(el / e); if (n * e - el < 0.03) n++; n = Math.max(0, n);
   step = n; nextT = ctx.currentTime + (n * e - el);
 }
-A._dbg = () => ({step, nextT, now:ctx && ctx.currentTime, epoch, mood});
+A._dbg = () => ({step, nextT, now:ctx && ctx.currentTime, epoch, mood, lat:ctx && (ctx.outputLatency || ctx.baseLatency || 0), e:60 / SONGS[mood].bpm / 2});
 A.setMood = (m, ep) => { if (!SONGS[m] || (m === mood && (!ep || ep === epoch))) return; mood = m; if (ep) epoch = ep; if (timer) align(); else step = 0; };
 A.toggleMusic = () => { musicOn = !musicOn; save('rq-music', musicOn); if (ctx) musicBus.gain.setTargetAtTime(musicOn ? 0.3 : 0, ctx.currentTime, 0.2); return musicOn; };
 A.toggleSfx = () => { sfxOn = !sfxOn; save('rq-sfx', sfxOn); if (ctx) sfxBus.gain.setTargetAtTime(sfxOn ? 0.75 : 0, ctx.currentTime, 0.05); return sfxOn; };

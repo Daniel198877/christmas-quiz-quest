@@ -169,11 +169,11 @@ label{font-weight:700;display:block;margin:0 0 6px}
 <div id="app"><div class="wrap"><h1 style="font-size:40px;margin-top:30vh;text-align:center">Christmas Quiz Quest</h1><p class="mut" style="text-align:center">Loading the realm…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
-<script src="i18n.js"></script>
-<script src="world3d.js"></script>
-<script src="audio.js"></script>
-<script src="peerjs.min.js"></script>
-<script src="net.js"></script>
+<script src="i18n.js?v=0540954c"></script>
+<script src="world3d.js?v=e8a590ea"></script>
+<script src="audio.js?v=f7817712"></script>
+<script src="peerjs.min.js?v=ff9d5471"></script>
+<script src="net.js?v=1fafbf87"></script>
 <script>
 {
 /* ================= helpers ================= */
@@ -750,6 +750,7 @@ function charOwners(ps){
 }
 function viewLobby(){
   const g = S.g; if (!g) return;
+  window.RQAudio?.setMood('calm', g.created); // everyone in the lobby hears the same bar
   const ps = S.players.slice().sort((a, b) => a.joinedAt - b.joinedAt);
   const own = charOwners(ps), me = ps.find(p => p.uid === S.uid);
   const isHost = g.host === S.uid;
@@ -1008,7 +1009,7 @@ function arrive(g, u){
   g.done = (g.done || 0) + 1; P.done = true; P.place = g.done;
   const bonus = [5, 3, 1][g.done - 1] || 0; P.score += bonus;
   g.p.arrive = {place:g.done, bonus};
-  if (!g.final) { g.final = true; g.finalAt = Date.now(); logp(g, `${P.name} reached the castle! Final round`); }
+  if (!g.final) { g.final = true; g.finalAt = (RQAudio.clock || Date.now)(); logp(g, `${P.name} reached the castle! Final round`); }
   else logp(g, `${P.name} reached the castle`);
 }
 function endTurn(g){
@@ -1126,7 +1127,7 @@ function reactions(g, first){
   const A = window.RQAudio, w = W3.world, p = g.p, u = cur(g), P = g.players[u];
   const snd = n => A && A.play(n), fx = (...a) => w && w.fx(...a), fx2 = (m, ...a) => w && w[m] && w[m](...a);
   if (first) S.seen = {};
-  if (A) A.setMood(g.final ? 'final' : 'calm', g.hot ? 0 : (g.final ? (g.finalAt || g.t0) : g.t0));
+  if (A) A.setMood(g.final ? 'final' : 'calm', g.hot ? 0 : (g.final && g.finalAt || g.created || g.t0));
   // thinking while a question is open
   if (w) w.think(u, g.phase === 'question');
   if (p && p.rollId) {
@@ -1477,7 +1478,7 @@ async function start(data){
     } catch { onlineState = 'none'; }
   } else {
     let nt; const note = (msg, ms) => { let d = $('#netnote'); clearTimeout(nt); if (!msg) { d && d.remove(); return; } if (!d) { d = document.createElement('div'); d.id = 'netnote'; d.style.cssText = 'position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;background:#7a2036;color:#fff;border-radius:16px;padding:8px 16px;font-size:14px;text-align:center;width:max-content;max-width:88vw'; document.body.appendChild(d); } d.textContent = msg; if (ms) nt = setTimeout(() => note(null), ms); };
-    Online = window.Peer && window.RTCPeerConnection ? makeP2P(Local, {myId, note}) : Local; onlineState = 'ready';
+    Online = window.Peer && window.RTCPeerConnection ? makeP2P(Local, {myId, note, onClock:() => RQAudio.resync && RQAudio.resync()}) : Local; if (Online.now) RQAudio.clock = Online.now; onlineState = 'ready';
     if (S.prefill) { S.screen = ls.get('rq-last') === S.prefill ? 'home' : 'join'; render(); }
   }
   await qReady;
