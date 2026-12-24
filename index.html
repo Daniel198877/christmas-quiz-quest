@@ -170,7 +170,9 @@ label{font-weight:700;display:block;margin:0 0 6px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="i18n.js?v=0540954c"></script>
-<script src="world3d.js?v=e8a590ea"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="gfx.js?v=aa2fabac"></script>
+<script src="world3d.js?v=96f64c46"></script>
 <script src="audio.js?v=f7817712"></script>
 <script src="peerjs.min.js?v=ff9d5471"></script>
 <script src="net.js?v=1fafbf87"></script>
@@ -1467,7 +1469,7 @@ async function start(data){
   evs.forEach(e => addEventListener(e, un, true));
   setTimeout(() => { if (RQAudio.state && RQAudio.state() === 'running') finish(); }, 800);
   addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.disabled && RQAudio.play) RQAudio.play('click'); }, true);
-  if (has3D()) { try { PORTRAITS = RQ3D.portraits(CHARS.map(c => c.id)); } catch (e) { console.warn('portraits', e); } }
+  if (has3D()) { try { await Promise.race([RQGFX.load(), new Promise(r => setTimeout(r, 15000))]); PORTRAITS = RQ3D.portraits(CHARS.map(c => c.id)); } catch (e) { console.warn('portraits', e); } }
   const h = (location.hash || '').slice(1).toUpperCase();
   if (/^[A-Z]{4}$/.test(h)) S.prefill = h;
   render();

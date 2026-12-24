@@ -22,3 +22,14 @@ NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
 LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+----------------------------------------------------------------------
+Textures, sky and scanned models in assets/
+
+From Poly Haven (https://polyhaven.com), released under CC0 1.0 (public domain):
+snow_02, rock_face_03, bark_brown_02, weathered_brown_planks, rock_wall_08,
+roof_slates_02, cobblestone_floor_04, belfast_sunset_puresky, fir_sapling,
+rock_09, wooden_lantern_01, treasure_chest, stone_fire_pit.
+Resized and optimised for this game.
+
+water_n.jpg: "waternormals.jpg" from the three.js examples (MIT licence, https://github.com/mrdoob/three.js).
