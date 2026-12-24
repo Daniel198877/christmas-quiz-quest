@@ -15,11 +15,10 @@ for (const k in TEX) { G.tex[k] = flat(...TEX[k]); G.tex[k + 'N'] = flat(128, 12
 G.load = () => G.ready || (G.ready = (async () => {
   const L = new T.TextureLoader(), jobs = [];
   const one = (name, url, srgb, fb) => jobs.push(new Promise(res => L.load(url, t => { t.wrapS = t.wrapT = T.RepeatWrapping; if (name === 'sky') { t.wrapT = T.ClampToEdgeWrapping; t.generateMipmaps = false; t.minFilter = T.LinearFilter; } if (srgb) t.encoding = T.sRGBEncoding; t.anisotropy = 4; G.tex[name] = t; res(); }, undefined, () => { G.tex[name] = fb; G.missing = true; res(); })));
-  for (const k in TEX) { one(k, `assets/${k}_d.jpg`, true, flat(...TEX[k])); one(k + 'N', `assets/${k}_n.jpg`, false, flat(128, 128, 255)); }
+  for (const k in TEX) { one(k, `assets/${k}_d.jpg`, true, flat(...TEX[k])); if (/snow|rock|cob/.test(k)) one(k + 'N', `assets/${k}_n.jpg`, false, flat(128, 128, 255)); }
   one('waterN', 'assets/water_n.jpg', false, flat(128, 128, 255)); one('fir', 'assets/fir.webp', true, flat(60, 90, 60)); one('sky', 'assets/sky.jpg', true, flat(170, 160, 195));
-  jobs.push(fetch('assets/env.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { G.env = new Uint16Array(b); }).catch(() => {}));
   if (T.GLTFLoader) { const gl = new T.GLTFLoader(); [['lantern', 'wooden_lantern_01'], ['chest', 'treasure_chest'], ['rock', 'rock_09'], ['pit', 'stone_fire_pit']].forEach(([k, f]) => jobs.push(new Promise(res => gl.load(`assets/${f}.glb`, g => { G.glb[k] = g.scene; res(); }, undefined, () => res())))); }
-  await Promise.all(jobs); G.ok = true;
+  await Promise.all(jobs); G.liteModels && G.liteModels(); G.ok = true;
 })());
 G.makeEnv = R => {
   if (!G.env) return null;
@@ -236,7 +235,7 @@ G.trunkGeo = () => once('trunk', () => { const P = [], N = [], UV = [], I = []; 
 G.bareGeo = v => once('bare' + v, () => {
   const r = rnd(5 + v * 31), P = [], N = [], UV = [], I = [];
   const grow = (p, d, L, rad, lv) => {
-    const bend = new T.Vector3((r() - 0.5) * 0.35, 0.12, (r() - 0.5) * 0.35), mid = p.clone().addScaledVector(d, L * 0.5), d2 = d.clone().add(bend).normalize(), e = mid.clone().addScaledVector(d2, L * 0.5), sg = lv > 2 ? 6 : 4;
+    const bend = new T.Vector3((r() - 0.5) * 0.35, 0.12, (r() - 0.5) * 0.35), mid = p.clone().addScaledVector(d, L * 0.5), d2 = d.clone().add(bend).normalize(), e = mid.clone().addScaledVector(d2, L * 0.5), sg = lv > 2 ? 6 : 3;
     if (lv <= 0) { tube(P, N, UV, I, p, e, rad, rad * 0.5, 3); return; } tube(P, N, UV, I, p, mid, rad, rad * 0.85, sg); tube(P, N, UV, I, mid, e, rad * 0.85, rad * 0.66, sg);
     const n = lv > 2 ? 5 : 4;
     for (let k = 0; k < n; k++) { const a = r() * 6.28 + k * 2.1, sp = 0.45 + r() * 0.45, nd = d2.clone().multiplyScalar(1).add(new T.Vector3(Math.cos(a) * sp, 0.12 + r() * 0.15, Math.sin(a) * sp)).normalize(); grow(k === 0 ? e : mid.clone().lerp(e, 0.3 + r() * 0.7), nd, L * (0.62 + r() * 0.2), rad * 0.6, lv - 1); }
@@ -250,7 +249,7 @@ const n2 = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = fade(x - 
 const ridge = G.ridge = (x, y, o = 5) => { let a = 0.55, s = 0, w = 1; for (let k = 0; k < o; k++) { let n = 1 - Math.abs(n2(x, y) * 2 - 1); n *= n * w; w = Math.min(1, n * 1.8); s += n * a; a *= 0.5; const t = x * 1.7 + y * 1.1 + 3.1; y = y * 1.7 - x * 1.1 + 7.7; x = t; } return s; };
 G.n2 = n2;
 G.mountGeo = v => once('mount' + v, () => {
-  const g = new T.PlaneGeometry(2.4, 2.4, 27, 27); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
+  const g = new T.PlaneGeometry(2.4, 2.4, 18, 18); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), d = Math.hypot(x, z) / (1.02 + 0.2 * Math.sin(a * 3 + v * 2) + 0.1 * Math.sin(a * 5 + v)), b = Math.max(0, 1 - d); const h = Math.pow(b, 1.12) * 1.45 * (0.55 + 0.8 * ridge(x * 1.7 + v * 9.3 + 20, z * 1.7 + v * 4.1 + 20)); p.setY(i, h - (d >= 1 ? 0.35 * (d - 1) + 0.03 : 0)); }
   g.computeVertexNormals(); return g;
 });
@@ -266,7 +265,7 @@ G.merge = (list, inv) => { // list of meshes with up to date world matrices; inv
 };
 G.rockGeo = () => once('rockGeo', () => { let g = null; G.glb.rock && G.glb.rock.traverse(o => { if (o.isMesh && !g) { g = o.geometry.clone(); o.updateWorldMatrix(true, false); g.applyMatrix4(o.matrixWorld); } }); if (!g) g = new T.IcosahedronGeometry(1, 2); g.computeBoundingBox(); const s = g.boundingBox.getSize(new T.Vector3()), c = g.boundingBox.getCenter(new T.Vector3()); g.translate(-c.x, -c.y, -c.z); g.scale(0.4 / Math.max(s.x, s.y, s.z), 0.4 / Math.max(s.x, s.y, s.z), 0.4 / Math.max(s.x, s.y, s.z)); return g; });
 G.crystalGeo = () => once('crystalGeo', () => { const r = rnd(9), L = []; for (let k = 0; k < 6; k++) { const h = k ? 0.3 + r() * 0.4 : 0.95, w = k ? 0.05 + r() * 0.05 : 0.11, g = new T.CylinderGeometry(w * 0.82, w, h, 6, 1), t = new T.ConeGeometry(w * 0.82, w * 2.2, 6); t.translate(0, h / 2 + w * 1.1, 0); [g, t].forEach(q => { q.translate(0, h / 2, 0); if (k) { const a = k / 5 * 6.28; q.rotateX(0.45 + r() * 0.0); q.rotateY(a); q.translate(Math.sin(a) * 0.08, 0, Math.cos(a) * 0.08); } L.push(q.toNonIndexed()); }); } let n = 0; L.forEach(g => n += g.attributes.position.count); const P = new Float32Array(n * 3), N = new Float32Array(n * 3); let o = 0; L.forEach(g => { P.set(g.attributes.position.array, o); N.set(g.attributes.normal.array, o); o += g.attributes.position.array.length; }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); return g; });
-G.caneGeo = () => once('caneGeo', () => { const c = new T.CatmullRomCurve3([[0, -0.05, 0], [0, 0.2, 0], [0, 0.45, 0], [0.02, 0.54, 0], [0.08, 0.59, 0], [0.15, 0.55, 0], [0.165, 0.46, 0]].map(p => new T.Vector3(...p))); return new T.TubeGeometry(c, 26, 0.026, 8); });
+G.caneGeo = () => once('caneGeo', () => { const c = new T.CatmullRomCurve3([[0, -0.05, 0], [0, 0.2, 0], [0, 0.45, 0], [0.02, 0.54, 0], [0.08, 0.59, 0], [0.15, 0.55, 0], [0.165, 0.46, 0]].map(p => new T.Vector3(...p))); return new T.TubeGeometry(c, 16, 0.026, 6); });
 G.caneMat = () => once('caneMat', () => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#f7f3ee'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#c3141f'; for (let k = -1; k < 2; k++) { g.beginPath(); g.moveTo(k * 64, 0); g.lineTo(k * 64 + 34, 0); g.lineTo(k * 64 + 98, 64); g.lineTo(k * 64 + 64, 64); g.fill(); } const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(9, 1); t.anisotropy = 4; return patch(new T.MeshPhysicalMaterial({map:t, roughness:0.28, clearcoat:1, clearcoatRoughness:0.12}), {snow:[0.85, 1.0]}); });
 G.grassGeo = () => once('grass', () => { const r = rnd(3), P = [], N = [], I = []; for (let k = 0; k < 26; k++) { const a = r() * 6.28, d = r() * 0.08, h = 0.14 + r() * 0.2, l = 0.05 + r() * 0.09, x = Math.cos(a) * d, z = Math.sin(a) * d, w = 0.004, o = P.length / 3; P.push(x - w, 0, z, x + w, 0, z, x + Math.cos(a) * l, h, z + Math.sin(a) * l); for (let j = 0; j < 3; j++) N.push(0, 1, 0); I.push(o, o + 1, o + 2); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setIndex(I); return g; });
 /* flat disc with an uneven shore, for ponds */
