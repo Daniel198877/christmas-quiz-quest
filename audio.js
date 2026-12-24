@@ -1,4 +1,4 @@
-/* Christmas Quiz Quest audio: a generated winter folk-fantasy score with sleigh bells and sound effects, all synthesized with Web Audio. */
+/* Christmas Quiz Quest audio: a generated, swinging Christmas score with sleigh bells and sound effects, all synthesized with Web Audio. */
 (function(){
 const A = window.RQAudio = {};
 const pref = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v === '1'; } catch (e) { return d; } };
@@ -70,41 +70,98 @@ function drum(t, v = 0.22){
 }
 const shaker = (t, v = 0.05) => noise(t, {dur:0.05, v, type:'highpass', f:6000, bus:musicBus, rev:0});
 
-/* ---------- the score: traditional carols (Deck the Halls, Jingle Bells) in G major, 4/4, with sleigh bells ---------- */
-const CH = {G:[43, 47, 50], C:[48, 52, 55], D:[50, 54, 57], Em:[40, 43, 47], Am:[45, 48, 52]};
-const DECK = [ // [chord, [[step, length, midi]...]] one bar = 8 eighth-note steps
-  ['G', [[0, 3, 86], [3, 1, 84], [4, 2, 83], [6, 2, 81]]],
-  ['G', [[0, 2, 79], [2, 2, 81], [4, 2, 83], [6, 2, 79]]],
-  ['D', [[0, 1, 81], [1, 1, 83], [2, 1, 84], [3, 1, 81], [4, 3, 83], [7, 1, 81]]],
-  ['D', [[0, 2, 79], [2, 2, 78], [4, 4, 79]]],
-  ['G', [[0, 3, 86], [3, 1, 84], [4, 2, 83], [6, 2, 81]]],
-  ['G', [[0, 2, 79], [2, 2, 81], [4, 2, 83], [6, 2, 79]]],
-  ['D', [[0, 2, 83], [2, 2, 81], [4, 2, 79], [6, 2, 78]]],
-  ['G', [[0, 6, 79], [6, 2, 0]]]
-];
-const JINGLE = [
-  ['G', [[0, 2, 83], [2, 2, 83], [4, 4, 83]]],
-  ['G', [[0, 2, 83], [2, 2, 83], [4, 4, 83]]],
-  ['G', [[0, 2, 83], [2, 2, 86], [4, 3, 79], [7, 1, 81]]],
-  ['G', [[0, 8, 83]]],
-  ['C', [[0, 2, 84], [2, 2, 84], [4, 3, 84], [7, 1, 84]]],
-  ['C', [[0, 2, 84], [2, 2, 83], [4, 2, 83], [6, 1, 83], [7, 1, 83]]],
-  ['D', [[0, 2, 81], [2, 2, 81], [4, 2, 83], [6, 2, 81]]],
-  ['D', [[0, 6, 86], [6, 2, 0]]]
-];
-const JINGLE2 = [
-  ['G', [[0, 2, 83], [2, 2, 83], [4, 4, 83]]],
-  ['G', [[0, 2, 83], [2, 2, 83], [4, 4, 83]]],
-  ['G', [[0, 2, 83], [2, 2, 86], [4, 3, 79], [7, 1, 81]]],
-  ['G', [[0, 8, 83]]],
-  ['C', [[0, 2, 84], [2, 2, 84], [4, 3, 84], [7, 1, 84]]],
-  ['C', [[0, 2, 84], [2, 2, 83], [4, 2, 83], [6, 1, 83], [7, 1, 83]]],
-  ['D', [[0, 2, 86], [2, 2, 84], [4, 2, 81], [6, 2, 78]]],
-  ['G', [[0, 8, 79]]]
-];
+/* ---------- the score: a swinging medley of traditional carols, 4/4 with walking bass, piano, brushes and sleigh bells ----------
+   Angels We Have Heard on High, Good King Wenceslas, Joy to the World; God Rest Ye Merry, Gentlemen for the final round */
+const CH = {G:[43, 47, 50], C:[48, 52, 55], D:[50, 54, 57], Em:[40, 43, 47], Am:[45, 48, 52], A:[45, 49, 52], B:[47, 51, 54], Bm:[47, 50, 54]};
+/* a bar: "chord [second chord] | note:length ..." with lengths in eighth notes (8 per bar); - is a rest */
+const NOTE = {D:74, E:76, 'F#':78, G:79, A:81, B:83, C:84, 'C#':85, 'D^':86, 'E^':88, 'D#':75, _:0};
+const song = (lead, text) => text.trim().split('\n').map(line => {
+  const [c, m] = line.split('|'), [c1, c2] = c.trim().split(/\s+/); let at = 0;
+  return {lead, ch:[c1, c2 || c1], mel:m.trim().split(/\s+/).map(x => { const [n, d] = x.split(':'), r = [at, +d, n === '-' ? 0 : NOTE[n]]; at += +d; return r; })};
+});
+const ANGELS = `
+G | B:2 B:2 B:2 D^:2
+D G | D^:3 C:1 B:4
+G | B:2 A:2 B:2 D^:2
+D G | B:3 A:1 G:4
+G | B:2 B:2 B:2 D^:2
+D G | D^:3 C:1 B:4
+G | B:2 A:2 B:2 D^:2
+D G | B:3 A:1 G:4
+G Em | D^:4 E^:1 D^:1 C:1 B:1
+Am D | C:4 D^:1 C:1 B:1 A:1
+G C | B:4 C:1 B:1 A:1 G:1
+D | A:3 D:1 D:4
+G C | G:2 A:2 B:2 C:2
+G D | B:4 A:4
+G Em | D^:4 E^:1 D^:1 C:1 B:1
+Am D | C:4 D^:1 C:1 B:1 A:1
+G C | B:4 C:1 B:1 A:1 G:1
+D | A:3 D:1 D:4
+G C | G:2 A:2 B:2 C:2
+G D | B:4 A:4
+G | G:6 -:2`;
+const WENCESLAS = `
+G | G:2 G:2 G:2 A:2
+G | G:2 G:2 D:4
+C D | E:2 D:2 E:2 F#:2
+G | G:4 G:4
+G | G:2 G:2 G:2 A:2
+G | G:2 G:2 D:4
+C D | E:2 D:2 E:2 F#:2
+G | G:4 G:4
+G D | D^:2 C:2 B:2 A:2
+G Em | B:2 A:2 G:4
+C D | E:2 D:2 E:2 F#:2
+G | G:4 G:4
+G D | D:2 D:2 E:2 F#:2
+G D | G:2 G:2 A:4
+G D | D^:2 C:2 B:2 A:2
+G C | G:4 C:4
+G A | G:6 -:2`;
+const JOY = `
+D | D^:4 C#:3 B:1
+D | A:6 G:2
+D A | F#:4 E:4
+D | D:6 A:2
+G | B:6 B:2
+A | C#:6 C#:2
+D | D^:6 D^:2
+D | D^:2 C#:2 B:2 A:2
+D | A:3 G:1 F#:2 D^:2
+D | D^:2 C#:2 B:2 A:2
+D | A:3 G:1 F#:2 F#:2
+D | F#:2 F#:2 F#:2 F#:1 G:1
+D | A:6 G:1 F#:1
+A | E:2 E:2 E:2 E:1 F#:1
+A | G:6 F#:1 E:1
+D G | D:2 D^:4 B:2
+D | A:3 G:1 F#:2 G:2
+D A | F#:4 E:4
+D | D:6 -:2`;
+const GODREST = `
+Em | E:2 B:2 B:2 A:2
+Em D | G:2 F#:2 E:2 D:2
+Em C | E:2 F#:2 G:2 A:2
+B | B:6 E:2
+Em | E:2 B:2 B:2 A:2
+Em D | G:2 F#:2 E:2 D:2
+Em C | E:2 F#:2 G:2 A:2
+B | B:6 B:2
+Am | C:2 A:2 B:2 C:2
+G | D^:2 E^:2 B:2 A:2
+Em | G:2 E:2 F#:2 G:2
+D | A:4 G:2 A:2
+G | B:4 C:2 B:2
+B | B:2 A:2 G:2 F#:2
+Em | E:4 G:1 F#:1 E:2
+D | A:4 G:2 A:2
+G | B:2 C:2 D^:2 E^:2
+B | B:2 A:2 G:2 F#:2
+Em | E:6 -:2`;
 const SONGS = {
-  calm:{bpm:104, bars:[...DECK, ...JINGLE], drums:0.1, hard:false},
-  final:{bpm:132, bars:[...JINGLE, ...DECK, ...JINGLE2], drums:0.2, hard:true}
+  calm:{bpm:116, swing:0.3, drums:0.1, hard:false, bars:[...song('vibes', ANGELS), ...song('flute', WENCESLAS), ...song('piano', JOY), ...song('flute', ANGELS), ...song('vibes', JOY), ...song('piano', WENCESLAS)]},
+  final:{bpm:144, swing:0.22, drums:0.2, hard:true, bars:[...song('flute', GODREST), ...song('piano', GODREST), ...song('vibes', JOY)]}
 };
 /* a glockenspiel: bright sine with an inharmonic overtone */
 function glock(m, t, len, v = 0.11){
@@ -114,26 +171,40 @@ function glock(m, t, len, v = 0.11){
   voice('triangle', f, t, {v:v * 0.35, a:0.004, d:0.35, bus:musicBus, rev:0.3, lp:3500});
 }
 const bellJingle = (t, v) => [0, 0.025, 0.05].forEach((d, k) => noise(t + d, {dur:0.07, v:(v - k * 0.008), type:'highpass', f:6500 + k * 1200, q:2, bus:musicBus, rev:0.35}));
+const vibes = (m, t, len, v = 0.1) => { voice('sine', mtof(m), t, {v, a:0.004, d:0.5 + len, bus:musicBus, rev:0.45}); voice('sine', mtof(m + 24), t, {v:v * 0.16, a:0.002, d:0.3, bus:musicBus, rev:0.4}); };
+const piano = (m, t, len, v = 0.1) => { voice('triangle', mtof(m), t, {v, a:0.004, d:0.35 + len * 0.8, bus:musicBus, rev:0.25, lp:4200}); voice('sawtooth', mtof(m), t, {v:v * 0.22, a:0.003, d:0.25 + len * 0.3, bus:musicBus, rev:0.2, lp:2400}); };
+const LEAD = {
+  vibes:(m, t, len) => { vibes(m, t, len, 0.11); vibes(m - 12, t, len, 0.035); },
+  flute:(m, t, len) => { flute(m - 12, t, Math.max(0.12, len * 0.88), 0.085); if (len > 0.3) glock(m, t, len, 0.03); },
+  piano:(m, t, len) => { piano(m - 12, t, len, 0.12); piano(m, t, len, 0.055); }
+};
+const brush = (t, v, dur = 0.09) => noise(t, {dur, v, type:'bandpass', f:3800, q:0.6, bus:musicBus, rev:0.12});
+/* everything that sounds on one eighth note; t is already swung */
+function playStep(sg, n, t, e){
+  const bar = Math.floor(n / 8) % sg.bars.length, s = n % 8, B = sg.bars[bar], half = s < 4 ? 0 : 1, ch = CH[B.ch[half]], next = sg.bars[(bar + 1) % sg.bars.length];
+  // walking bass on every beat: root, third or fifth, then a step towards the next chord
+  if (s % 2 === 0) {
+    const same = B.ch[0] === B.ch[1], to = CH[next.ch[0]][0], walk = same ? [ch[0], ch[1], ch[2], to + (to > ch[2] ? -2 : to < ch[0] ? 2 : 1)][s / 2] : s % 4 === 0 ? ch[0] : ch[1];
+    voice('triangle', mtof(walk), t, {v:0.2, a:0.008, d:e * 1.7, bus:musicBus, rev:0.08, lp:900});
+  }
+  if (s === 0 || (sg.hard && s === 4)) drum(t, sg.drums * 1.1);
+  if (s === 2 || s === 6) brush(t, sg.hard ? 0.09 : 0.05); // backbeat
+  if (s === 3 || s === 7) brush(t, 0.02, 0.05);
+  // piano chords off the beat; the pattern changes every other bar
+  if (bar % 2 ? s === 1 || s === 4 : s === 3 || s === 6) ch.forEach(m => piano(m + 12, t, e * 0.6, 0.032));
+  if (s % 2 === 0) bellJingle(t, s % 4 === 2 ? 0.042 : 0.024); else if (sg.hard) bellJingle(t, 0.02);
+  B.mel.forEach(([at, len, m]) => { if (m && at === s) LEAD[B.lead](m, t, len * e); });
+}
 function tick(){
   if (!ctx) return;
-  const song = SONGS[mood] || SONGS.calm, e = 60 / song.bpm / 2; // one eighth note
+  const sg = SONGS[mood] || SONGS.calm, e = 60 / sg.bpm / 2; // one eighth note
   while (nextT < ctx.currentTime + 0.25) {
     if (epoch && step % 8 === 0) { // once a bar: stay on the shared clock
       const err = elapsed() + (nextT - ctx.currentTime) - step * e;
       if (Math.abs(err) > 0.3) { align(); continue; }
       if (Math.abs(err) > 0.012) nextT = Math.max(ctx.currentTime + 0.005, nextT - err);
     }
-    const bar = Math.floor(step / 8) % song.bars.length, s = step % 8, [chn, mel] = song.bars[bar], ch = CH[chn];
-    // oom-pah bass and chord stabs
-    if (s === 0 || s === 4) { voice('triangle', mtof(ch[s === 0 ? 0 : 2] - 12 + 12), nextT, {v:0.2, a:0.01, d:0.4, bus:musicBus, rev:0.15, lp:700}); drum(nextT, s === 0 ? song.drums * 1.2 : song.drums * 0.8); }
-    if (s === 2 || s === 6) ch.forEach(m => voice('triangle', mtof(m + 12), nextT, {v:0.06, a:0.008, d:0.22, bus:musicBus, rev:0.25, lp:1800}));
-    if (song.hard && (s === 2 || s === 6)) noise(nextT, {dur:0.1, v:0.07, type:'bandpass', f:2500, q:1, bus:musicBus, rev:0.2});
-    // sleigh bells: steady jingle with accents
-    bellJingle(nextT, s % 2 === 0 ? 0.045 : 0.03);
-    if (song.hard) shaker(nextT + e / 2, 0.025);
-    // the tune, plus a quiet harp arpeggio underneath
-    mel.forEach(([p, l, m]) => { if (p === s && m) { glock(m, nextT, l * e); if (song.hard || bar >= 8) glock(m - 12, nextT, l * e, 0.04); } });
-    if (s === 1 || s === 5) voice('sine', mtof(ch[1] + 24), nextT, {v:0.035, d:0.5, bus:musicBus, rev:0.6});
+    playStep(sg, step, nextT + (step % 2 ? e * sg.swing : 0), e);
     step++; nextT += e;
   }
 }
