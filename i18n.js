@@ -622,7 +622,7 @@ const API = window.RQI18N = {
 const QT = {};
 function loadQ(l){
   if (l === 'en' || QT[l]) return Promise.resolve();
-  return fetch('q.' + l + '.json?v=f96deeea').then(r => r.json()).then(a => { QT[l] = a; }).catch(e => console.warn('translations', e));
+  return fetch('q.' + l + '.json?v=971946b4').then(r => r.json()).then(a => { QT[l] = a; }).catch(e => console.warn('translations', e));
 }
 function boot(){
   document.documentElement.lang = lang;

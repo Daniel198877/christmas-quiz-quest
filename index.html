@@ -169,7 +169,7 @@ label{font-weight:700;display:block;margin:0 0 6px}
 <div id="app"><div class="wrap"><h1 style="font-size:40px;margin-top:30vh;text-align:center">Christmas Quiz Quest</h1><p class="mut" style="text-align:center">Loading the realm…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
-<script src="i18n.js?v=8ca46bcf"></script>
+<script src="i18n.js?v=1b53c06e"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="gfx.js?v=93d4be49"></script>
 <script src="lite.js?v=3fd98beb"></script>
@@ -578,7 +578,7 @@ function mapSVG(bd, opts = {}){
 /* ================= questions ================= */
 let Q = [];
 const qOf = id => { const b = Q[id]; if (!b) return b; const t = RQI18N.q(id); return t ? {...b, q:t.q, a:t.a} : b; };
-const qReady = fetch('questions.json?v=f96deeea').then(r => r.json()).then(a => { Q = a.map((x, i) => ({id:i, c:x[0], d:x[1], q:x[2], a:x.slice(3)})); }).catch(e => { console.error(e); toast('Could not load questions'); });
+const qReady = fetch('questions.json?v=971946b4').then(r => r.json()).then(a => { Q = a.map((x, i) => ({id:i, c:x[0], d:x[1], q:x[2], a:x.slice(3)})); }).catch(e => { console.error(e); toast('Could not load questions'); });
 
 /* ================= storage ================= */
 const Local = {
@@ -973,8 +973,8 @@ function land(g){
   else if (t.t === 'fortune') { const i = rnd(CARDS.length); CARDS[i].f(P, g); g.p.kind = 'fortune'; g.p.card = i; g.phase = 'result'; logp(g, `${P.name} drew a fortune card`); }
   else { g.p.kind = 'q'; g.p.cat = t.cat || null; g.p.tile = t.t; g.p.sc = t.sc >= 0; g.phase = 'choose'; }
 }
-const seenQs = () => { try { return new Set(JSON.parse(localStorage.getItem('rq-seenq5') || '[]')); } catch (e) { return new Set(); } };
-const markSeen = id => { try { const s = [...seenQs().add(id)]; localStorage.setItem('rq-seenq5', JSON.stringify(s.slice(-300))); } catch (e) {} };
+const seenQs = () => { try { return new Set(JSON.parse(localStorage.getItem('rq-seenq6') || '[]')); } catch (e) { return new Set(); } };
+const markSeen = id => { try { const s = [...seenQs().add(id)]; localStorage.setItem('rq-seenq6', JSON.stringify(s.slice(-300))); } catch (e) {} };
 function pickQuestion(g, d, cat){
   let pool = Q.filter(q => q.c === cat && q.d === d && !g.used.includes(q.id));
   if (!pool.length) { pool = Q.filter(q => q.c === cat && q.d === d); g.used = g.used.filter(id => !pool.some(q => q.id === id)); }
