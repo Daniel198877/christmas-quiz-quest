@@ -17,7 +17,7 @@ const ROWS = [
 ["No connection. Check the internet on this phone and try again.", "Sin conexión. Comprueba el internet de este teléfono e inténtalo de nuevo.", "Geen verbinding. Controleer het internet op deze telefoon en probeer het opnieuw.", "Keine Verbindung. Prüfe das Internet auf diesem Handy und versuche es erneut."],
 ["Online play is not available in this browser. You can still play on one phone below.", "El juego en línea no está disponible en este navegador. Aún puedes jugar en un solo teléfono.", "Online spelen werkt niet in deze browser. Je kunt nog wel op één telefoon spelen.", "Online-Spiel ist in diesem Browser nicht verfügbar. Ihr könnt aber auf einem Handy spielen."],
 // ---- home
-['A winter trivia race across a snowy fantasy realm for 3 to 6 heroes', 'Una carrera invernal de preguntas por un nevado reino de fantasía para 3 a 6 héroes', 'Een winterse quizrace door een besneeuwd fantasierijk voor 3 tot 6 helden', 'Ein winterliches Quiz-Rennen durch ein verschneites Fantasiereich für 3 bis 6 Helden'],
+['A winter trivia race across a snowy fantasy realm for 2 to 6 heroes', 'Una carrera invernal de preguntas por un nevado reino de fantasía para 2 a 6 héroes', 'Een winterse quizrace door een besneeuwd fantasierijk voor 2 tot 6 helden', 'Ein winterliches Quiz-Rennen durch ein verschneites Fantasiereich für 2 bis 6 Helden'],
 ['Online play needs you to be signed in to Claude. You can still play on one phone below.', 'Para jugar en línea debes iniciar sesión en Claude. Aun así puedes jugar en un solo móvil abajo.', 'Online spelen kan alleen als je bent ingelogd bij Claude. Hieronder kun je nog steeds op één telefoon spelen.', 'Für Online-Spiele musst du bei Claude angemeldet sein. Unten kannst du trotzdem auf einem Handy spielen.'],
 ['Connecting…', 'Conectando…', 'Verbinden…', 'Verbinde…'],
 ['Create an online game', 'Crear una partida en línea', 'Online spel maken', 'Online-Spiel erstellen'],
@@ -66,7 +66,7 @@ const ROWS = [
 ['Join this party', 'Unirse a este grupo', 'Doe mee met dit gezelschap', 'Dieser Gruppe beitreten'],
 ['Start the quest', 'Comenzar la aventura', 'Start de queeste', 'Abenteuer starten'],
 ['Everyone is ready.', 'Todos están listos.', 'Iedereen is klaar.', 'Alle sind bereit.'],
-['Needs 3 to 6 players, each with a hero.', 'Se necesitan de 3 a 6 jugadores, cada uno con un héroe.', 'Er zijn 3 tot 6 spelers nodig, elk met een held.', 'Es braucht 3 bis 6 Spieler, jeder mit einem Helden.'],
+['Needs 2 to 6 players, each with a hero.', 'Se necesitan de 2 a 6 jugadores, cada uno con un héroe.', 'Er zijn 2 tot 6 spelers nodig, elk met een held.', 'Es braucht 2 bis 6 Spieler, jeder mit einem Helden.'],
 ['Waiting for the host to start the quest…', 'Esperando a que el anfitrión comience la aventura…', 'Wachten tot de host de queeste start…', 'Warte, bis der Gastgeber das Abenteuer startet…'],
 ['Tap a hero below to see them here', 'Toca un héroe abajo para verlo aquí', 'Tik hieronder op een held om hem hier te zien', 'Tippe unten auf einen Helden, um ihn hier zu sehen'],
 // ---- pass and play

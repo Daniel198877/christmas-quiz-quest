@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Christmas Quiz Quest</title>
-<meta name="claude:search" content="Christmas Quiz Quest is a 3D winter fantasy trivia board game with music and sound effects for 3 to 6 players, each on their own phone or passing one phone around, with shortcut roads, a river and lava to cross. Players pick one of 12 animated 3D heroes, roll dice and watch their figure walk a winding road through a low-poly world of meadows, forests, lakes, mountains and a dragon-guarded castle, answering easy, medium or hard quiz questions for points. Similar to a trivia race or quiz board game.">
+<meta name="claude:search" content="Christmas Quiz Quest is a 3D winter fantasy trivia board game with music and sound effects for 2 to 6 players, each on their own phone or passing one phone around, with shortcut roads, a river and lava to cross. Players pick one of 12 animated 3D heroes, roll dice and watch their figure walk a winding road through a low-poly world of meadows, forests, lakes, mountains and a dragon-guarded castle, answering easy, medium or hard quiz questions for points. Similar to a trivia race or quiz board game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -169,7 +169,7 @@ label{font-weight:700;display:block;margin:0 0 6px}
 <div id="app"><div class="wrap"><h1 style="font-size:40px;margin-top:30vh;text-align:center">Christmas Quiz Quest</h1><p class="mut" style="text-align:center">Loading the realm…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
-<script src="i18n.js?v=1b53c06e"></script>
+<script src="i18n.js?v=15d07fa1"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="gfx.js?v=93d4be49"></script>
 <script src="lite.js?v=3fd98beb"></script>
@@ -626,7 +626,7 @@ const heroBoard = buildBoard(30, 7);
 function viewHome(){
   const last = ls.get('rq-last');
   drop3D();
-  app.innerHTML = `<div class="hero" id="hero">${has3D() ? '' : mapSVG(heroBoard)}<div class="tt"><h1>Christmas Quiz Quest</h1><p>A winter trivia race across a snowy fantasy realm for 3 to 6 heroes</p></div></div>
+  app.innerHTML = `<div class="hero" id="hero">${has3D() ? '' : mapSVG(heroBoard)}<div class="tt"><h1>Christmas Quiz Quest</h1><p>A winter trivia race across a snowy fantasy realm for 2 to 6 heroes</p></div></div>
   <div class="wrap stack">
     ${onlineState === 'none' ? `<div class="card small">Online play is not available in this browser. You can still play on one phone below.</div>` : ''}
     <button class="btn" id="bCreate" ${onlineState !== 'ready' ? 'disabled' : ''}>${onlineState === 'pending' ? 'Connecting…' : 'Create an online game'}</button>
@@ -755,7 +755,7 @@ function viewLobby(){
   const own = charOwners(ps), me = ps.find(p => p.uid === S.uid);
   const isHost = g.host === S.uid;
   const ready = ps.filter(p => p.char && own[p.char]?.uid === p.uid);
-  const canStart = ready.length >= 3 && ready.length <= 6 && ready.length === ps.length;
+  const canStart = ready.length >= 2 && ready.length <= 6 && ready.length === ps.length;
   const full = !me && ps.length >= 6;
   const scrollY = window.scrollY;
   app.innerHTML = `<div class="wrap stack">
@@ -770,7 +770,7 @@ function viewLobby(){
     ${me ? `<h3 style="font-size:20px;margin-top:6px">Choose your hero</h3>${has3D() ? `<div class="stage" id="stage"></div>` : ''}
     <div class="chars">${CHARS.map(c => { const o = own[c.id]; const mine = o?.uid === S.uid; const taken = o && !mine; return `<button class="ch ${taken ? 'taken' : ''}" data-c="${c.id}" aria-pressed="${mine}" ${taken ? 'disabled' : ''}>${taken ? `<span class="tag">${esc(o.name)}</span>` : ''}${fullFig(c.id)}<b>${esc(c.name)}</b><span class="cl">${esc(c.cls)}</span><span class="pw"><i>${esc(c.pn)}</i> <em class="once">2×</em> ${esc(c.pd)}</span></button>`; }).join('')}</div>` :
       full ? `<p class="card">This party is full (6 heroes).</p>` : `<button class="btn" id="joinHere">Join this party</button>`}
-    ${isHost ? `<button class="btn gold" id="start" ${canStart ? '' : 'disabled'}>Start the quest</button><p class="small mut" style="text-align:center;margin:0">${canStart ? 'Everyone is ready.' : 'Needs 3 to 6 players, each with a hero.'}</p>`
+    ${isHost ? `<button class="btn gold" id="start" ${canStart ? '' : 'disabled'}>Start the quest</button><p class="small mut" style="text-align:center;margin:0">${canStart ? 'Everyone is ready.' : 'Needs 2 to 6 players, each with a hero.'}</p>`
       : `<p class="watch">Waiting for the host to start the quest…</p>`}
   </div>`;
   window.scrollTo(0, scrollY);
@@ -817,7 +817,7 @@ function viewHotSetup(){
   if (h.step === 0) {
     app.innerHTML = `<div class="wrap stack"><button class="link" id="back" style="justify-self:start">Back</button>
     <h2 style="font-size:32px">Pass and play</h2><p class="mut" style="margin:0">Everyone shares this phone and passes it on after each turn.</p>
-    <div><label>Number of players</label><div class="seg" style="grid-template-columns:repeat(4,minmax(0,1fr))" id="sN">${[3,4,5,6].map(n => `<button data-v="${n}" aria-pressed="${h.n === n}"><b>${n}</b></button>`).join('')}</div></div>
+    <div><label>Number of players</label><div class="seg" style="grid-template-columns:repeat(5,minmax(0,1fr))" id="sN">${[2,3,4,5,6].map(n => `<button data-v="${n}" aria-pressed="${h.n === n}"><b>${n}</b></button>`).join('')}</div></div>
     ${settingsHTML(h.len, h.timer)}
     <button class="btn" id="go">Choose heroes</button></div>`;
     $('#back').onclick = () => go('home');

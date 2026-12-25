@@ -1,6 +1,6 @@
 # Christmas Quiz Quest
 
-A 3D winter fantasy trivia board game for 3 to 6 players, each on their own phone. It can be played in English, Spanish, Dutch and German.
+A 3D winter fantasy trivia board game for 2 to 6 players, each on their own phone. It can be played in English, Spanish, Dutch and German.
 
 ## Play
 
